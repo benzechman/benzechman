@@ -17,7 +17,7 @@ I am a civil and environmental engineering student at Wake Forest University, mi
 
 ## Projects
 
-- [Automated structural measurement from UAV photogrammetry](https://github.com/benzwyo-cyber/uav-photogrammetry-structural-measurement): MATLAB pipeline (S1-S5) that turns a drone point cloud into a measured truss member wireframe (EGR 381 Independent Study, Fall 2026) | [Full report (PDF)](https://github.com/benzwyo-cyber/uav-photogrammetry-structural-measurement/blob/main/report/Zechman_2026_Automated_Structural_Measurement_from_UAV_Photogrammetry.pdf)
+- [Automated structural measurement from UAV photogrammetry](https://github.com/benzechman/uav-photogrammetry-structural-measurement): MATLAB pipeline (S1-S5) that turns a drone point cloud into a measured truss member wireframe (EGR 381 Independent Study, Fall 2026) | [Full report (PDF)](https://github.com/benzechman/uav-photogrammetry-structural-measurement/blob/main/report/Zechman_2026_Automated_Structural_Measurement_from_UAV_Photogrammetry.pdf)
 
   <img src="images/real_watertower.jpg" alt="Drone point cloud of a steel water tower" height="200"> <img src="images/real_bridgeface.jpg" alt="Drone point cloud of a bridge face" height="200"> <img src="images/deliver_wireframe.jpg" alt="Measured truss member wireframe" height="200">
 
@@ -44,4 +44,4 @@ I am a civil and environmental engineering student at Wake Forest University, mi
 ## Connect
 
 - LinkedIn: [linkedin.com/in/benjamin-zechman](https://www.linkedin.com/in/benjamin-zechman)
-- Portfolio view of this profile: [checkmygit.com/benzwyo-cyber](https://checkmygit.com/benzwyo-cyber)
+- Portfolio view of this profile: [checkmygit.com/benzechman](https://checkmygit.com/benzechman)
