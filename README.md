@@ -1,0 +1,29 @@
+# Ben Zechman
+
+B.S. in Engineering (Civil and Environmental), Mathematics minor, Wake Forest University, Class of 2027 | Structural engineering, UAV inspection, photogrammetry
+
+## About
+
+I am a civil and environmental engineering student at Wake Forest University, minoring in mathematics. At the New York Power Authority I reviewed structural submittals against ACI 318, AISC, ASCE 7, and NYSBC and built calculation tools for development length, hook embedment, and splice checks. In the Clayton Lab I research how UAV photogrammetry can measure deformation in steel and reinforced structures, such as buckling, bending, wear, and cracking. My goal is engineer-ready inspection data that makes remote inspections safer and more efficient.
+
+## Experience
+
+- **Undergraduate Researcher**, Clayton Lab at Wake Forest University (Aug 2025 to present): UAV photogrammetry methods for measuring deformation in steel and reinforced structures.
+- **Civil/Structural Engineering Developmental Intern**, New York Power Authority, White Plains, NY (Jun 2025 to Aug 2025): submittal review, ACI 318 calculation tools, and structural repair scopes.
+- **Civil Engineering Intern**, McCarthy Engineering Associates, Inc., Reading, PA (May 2024 to Aug 2024): stormwater and land development plan review, Hydraflow drainage modeling, NPDES documents, and cost estimates.
+- **Student Assistant**, Wake Forest Football, Winston-Salem, NC (Aug 2023 to present): game-day operations, equipment, and film breakdown.
+
+## Projects
+
+- [Automated structural measurement from UAV photogrammetry](https://github.com/benzwyo-cyber/uav-photogrammetry-structural-measurement): MATLAB pipeline (S1-S5) that turns a drone point cloud into a measured truss member wireframe (EGR 381 Independent Study, Fall 2026)
+- **ACI 318 calculation tools** (NYPA): automated checks for development length, hook embedment, and splice requirements, used in submittal reviews and field verification.
+- **Stormwater treatment and solar panel efficiency prototypes** (Wake Forest University): design projects in engineering coursework.
+
+## Skills
+
+- **Software/tools:** Autodesk Civil 3D, Autodesk Revit, Esri ArcGIS, Bentley STAAD.Pro, PTC Mathcad Prime, Bluebeam Revu, Procore, Microsoft Office, Flyability Inspector 5 LiDAR, MATLAB
+- **Technical:** ACI 318, AISC, ASCE 7, reinforced concrete detailing, structural repair scoping, stormwater and drainage modeling (Hydraflow), UAV inspection and photogrammetry
+
+## Connect
+
+- LinkedIn: [linkedin.com/in/benjamin-zechman](https://www.linkedin.com/in/benjamin-zechman)
