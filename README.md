@@ -29,6 +29,18 @@ I am a civil and environmental engineering student at Wake Forest University, mi
 - **Software/tools:** Autodesk Civil 3D, Autodesk Revit, Esri ArcGIS, Bentley STAAD.Pro, PTC Mathcad Prime, Bluebeam Revu, Procore, Microsoft Office, Flyability Inspector 5 LiDAR, MATLAB
 - **Technical:** ACI 318, AISC, ASCE 7, reinforced concrete detailing, structural repair scoping, stormwater and drainage modeling (Hydraflow), UAV inspection and photogrammetry
 
+## Certifications
+
+| Certification | Issuer | Issued | Credential |
+| --- | --- | --- | --- |
+| Procore Certified: Project Manager (Core Tools) | Procore Technologies | Jun 2026 | [Verify](https://verify.skilljar.com/c/tfh67ys4tihv) |
+| Procore Certified: Project Manager (Project Management) | Procore Technologies | Jun 2026 | [Verify](https://verify.skilljar.com/c/5jnott4xxae3) |
+| Procore Certified: Project Manager (Quality & Safety) | Procore Technologies | Jun 2026 | [Verify](https://verify.skilljar.com/c/5giwjryazn6z) |
+| Building with the Claude API | Anthropic | Mar 2026 | [Verify](https://verify.skilljar.com/c/dwasp2n4iy4i) |
+| Introduction to Model Context Protocol | Anthropic | Mar 2026 | [Verify](https://verify.skilljar.com/c/f7pgvowvww7p) |
+| AI Fluency: Framework & Foundations | Anthropic | Mar 2026 | [Verify](https://verify.skilljar.com/c/qiu5m6vmvohv) |
+| AI Fluency for Students | Anthropic | Mar 2026 | [Verify](https://verify.skilljar.com/c/nosvht47e2be) |
+
 ## Connect
 
 - LinkedIn: [linkedin.com/in/benjamin-zechman](https://www.linkedin.com/in/benjamin-zechman)
