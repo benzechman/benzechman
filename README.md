@@ -1,4 +1,4 @@
-<img src="images/headshot.jpg" alt="Ben Zechman" width="170" align="right">
+
 
 # Ben Zechman
 
