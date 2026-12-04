@@ -1,3 +1,5 @@
+<img src="images/headshot.jpg" alt="Ben Zechman" width="170" align="right">
+
 # Ben Zechman
 
 B.S. in Engineering (Civil and Environmental), Mathematics minor, Wake Forest University, Class of 2027 | Structural engineering, UAV inspection, photogrammetry
@@ -16,6 +18,9 @@ I am a civil and environmental engineering student at Wake Forest University, mi
 ## Projects
 
 - [Automated structural measurement from UAV photogrammetry](https://github.com/benzwyo-cyber/uav-photogrammetry-structural-measurement): MATLAB pipeline (S1-S5) that turns a drone point cloud into a measured truss member wireframe (EGR 381 Independent Study, Fall 2026)
+
+  <img src="images/real_watertower.jpg" alt="Drone point cloud of a steel water tower" height="200"> <img src="images/real_bridgeface.jpg" alt="Drone point cloud of a bridge face" height="200"> <img src="images/deliver_wireframe.jpg" alt="Measured truss member wireframe" height="200">
+
 - **ACI 318 calculation tools** (NYPA): automated checks for development length, hook embedment, and splice requirements, used in submittal reviews and field verification.
 - **Stormwater treatment and solar panel efficiency prototypes** (Wake Forest University): design projects in engineering coursework.
 
