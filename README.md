@@ -1,62 +1,16 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/01_summary_dark.svg">
-  <img alt="Ben Zechman: civil and environmental engineering student at Wake Forest University, Class of 2027. Summary of experience, toolbox and contact." src="cards/01_summary_light.svg" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/01_hero_dark.svg"><img alt="Ben Zechman. Civil and environmental engineering student at Wake Forest University, Class of 2027." src="page/01_hero_light.svg" width="100%"></picture>
 
-<br>
+<a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement"><picture><source media="(prefers-color-scheme: dark)" srcset="page/02_research_dark.svg"><img alt="Research: Clayton Lab, Wake Forest University Department of Engineering. A five-script MATLAB pipeline that turns drone photogrammetry into measured structural members." src="page/02_research_light.svg" width="100%"></picture></a>
 
-<a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/02_research_dark.svg">
-  <img alt="Clayton Lab research: a five-script MATLAB pipeline that turns drone photogrammetry into measured structural members." src="cards/02_research_light.svg" width="100%">
-</picture>
-</a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/03_arco_dark.svg"><img alt="Experience: ARCO/Murray National Construction, Project Management Intern, Industrial Team, May 2026 to August 2026." src="page/03_arco_light.svg" width="100%"></picture>
 
-<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/04_nypa_dark.svg"><img alt="Experience: New York Power Authority, Civil/Structural Engineering Developmental Intern, June 2025 to August 2025." src="page/04_nypa_light.svg" width="100%"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/03_arco_dark.svg">
-  <img alt="ARCO/Murray National Construction: Project Management Intern, Industrial Team, May 2026 to August 2026." src="cards/03_arco_light.svg" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/05_mccarthy_football_dark.svg"><img alt="Experience: McCarthy Engineering Associates, Civil Engineering Intern, 2024. Wake Forest University Football, Student Manager then Defensive Student Assistant, 2023 to 2026." src="page/05_mccarthy_football_light.svg" width="100%"></picture>
 
-<br>
+<a href="https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G"><picture><source media="(prefers-color-scheme: dark)" srcset="page/06_projects_dark.svg"><img alt="Academic projects: Reynolds Railway streetcar study, McPherson Road stormwater and corridor redesign, structural engineering coursework." src="page/06_projects_light.svg" width="100%"></picture></a>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/04_nypa_dark.svg">
-  <img alt="New York Power Authority: Civil/Structural Engineering Developmental Intern, June 2025 to August 2025." src="cards/04_nypa_light.svg" width="100%">
-</picture>
-
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/05_mccarthy_dark.svg">
-  <img alt="McCarthy Engineering Associates: Civil Engineering Intern, May 2024 to August 2024." src="cards/05_mccarthy_light.svg" width="100%">
-</picture>
-
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/06_football_dark.svg">
-  <img alt="Wake Forest University Football: Student Manager, then Defensive Student Assistant, August 2023 to January 2026." src="cards/06_football_light.svg" width="100%">
-</picture>
-
-<br>
-
-<a href="https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/07_projects_dark.svg">
-  <img alt="Academic projects: Reynolds Railway streetcar study, McPherson Road redesign, structural engineering coursework." src="cards/07_projects_light.svg" width="100%">
-</picture>
-</a>
-
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/08_education_dark.svg">
-  <img alt="Education: Wake Forest University, B.S. in Engineering, Civil and Environmental, Minor in Mathematics, May 2027. Certifications from Procore and Anthropic." src="cards/08_education_light.svg" width="100%">
-</picture>
-
-<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/07_skills_education_dark.svg"><img alt="Skills, education and certifications. Wake Forest University, B.S. in Engineering, Civil and Environmental, Minor in Mathematics, May 2027." src="page/07_skills_education_light.svg" width="100%"></picture>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/benjamin-zechman">LinkedIn</a> |
