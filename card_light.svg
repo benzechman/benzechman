@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="617" viewBox="0 0 1030 617" role="img" aria-label="Ben Zechman: civil and environmental engineering student at Wake Forest University. ASCII portrait with a summary of experience, tools, research and contact.">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;white-space:pre}
+.a{font-size:8.5px;fill:#24292f}
+.t{font-size:15px;fill:#24292f}
+.k{fill:#8a6d1f;font-weight:600}.v{fill:#0a3069}.d{fill:#c2cfde}.h{font-weight:700}
+.r,.l{animation:in .35s ease-out both}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.scan{animation:scan 2.2s linear both}
+@keyframes scan{0%{transform:translateY(0);opacity:.9}92%{opacity:.9}100%{transform:translateY(450px);opacity:0}}
+.cur{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.r,.l,.scan,.cur{animation:none}.scan{opacity:0}}
+</style>
+<rect width="1030" height="617" rx="14" fill="#f6f8fa"/>
+<text class="a r" style="animation-delay:0.05s" x="186.3" y="101.5" textLength="15.3" lengthAdjust="spacingAndGlyphs">GGC</text>
+<text class="a r" style="animation-delay:0.10s" x="181.2" y="111.5" textLength="127.5" lengthAdjust="spacingAndGlyphs">G80G000G   CGCGGGGCCGCCCC</text>
+<text class="a r" style="animation-delay:0.15s" x="176.1" y="121.5" textLength="158.1" lengthAdjust="spacingAndGlyphs">LCCCCGG0G0000GCC0000G00GG0000GC</text>
+<text class="a r" style="animation-delay:0.20s" x="155.7" y="131.5" textLength="188.7" lengthAdjust="spacingAndGlyphs">CCGGG000G000008808080G000080G00888880</text>
+<text class="a r" style="animation-delay:0.25s" x="150.6" y="141.5" textLength="198.9" lengthAdjust="spacingAndGlyphs">CG0G0GG88GG0008888880000008008800880008</text>
+<text class="a r" style="animation-delay:0.30s" x="130.2" y="151.5" textLength="224.4" lengthAdjust="spacingAndGlyphs">CGGCGG08800888008800880GGG088888C080C088G08C</text>
+<text class="a r" style="animation-delay:0.35s" x="114.9" y="161.5" textLength="275.4" lengthAdjust="spacingAndGlyphs">CCG0G00G000008888800CGG8G08008888888888f00G08800G00CGG</text>
+<text class="a r" style="animation-delay:0.40s" x="99.6" y="171.5" textLength="295.8" lengthAdjust="spacingAndGlyphs">LCCCCCGGL00G0000088808880G8GGG088088888880080800088800CC0G</text>
+<text class="a r" style="animation-delay:0.45s" x="74.1" y="181.5" textLength="316.2" lengthAdjust="spacingAndGlyphs">LCCCCLLCCGGC8880GC8000008G0880000GG08888088000G0808800000G0008</text>
+<text class="a r" style="animation-delay:0.50s" x="69.0" y="191.5" textLength="336.6" lengthAdjust="spacingAndGlyphs">LCGGCLCCGGCC080CG00000GG08800GG0000GG8880G888GGG000800GG0088G880GG</text>
+<text class="a r" style="animation-delay:0.55s" x="69.0" y="201.5" textLength="336.6" lengthAdjust="spacingAndGlyphs">C00GCLC0CGGGG8GGLCGGCGCCG0800CG000G8GGGG00GGG0GC0G0GCG0880080G800C</text>
+<text class="a r" style="animation-delay:0.60s" x="63.9" y="211.5" textLength="346.8" lengthAdjust="spacingAndGlyphs">G8G0CCLC0G0GGCG0GGGCfffG0GGGGGLC0000G0000GCCG888L80GGCG080GG88800GGG</text>
+<text class="a r" style="animation-delay:0.65s" x="69.0" y="221.5" textLength="346.8" lengthAdjust="spacingAndGlyphs">8000GG00G0GCffLL00CfLfLCCGG0CCG8000CGGG000GCCG00GGGGG888GL088880G888</text>
+<text class="a r" style="animation-delay:0.70s" x="69.0" y="231.5" textLength="351.9" lengthAdjust="spacingAndGlyphs">08GCCG00GGCLtLLft1;::::;1tLCGGGGGLLLt1fLGGCGLC8888GG08880GG0088880888</text>
+<text class="a r" style="animation-delay:0.75s" x="69.0" y="241.5" textLength="351.9" lengthAdjust="spacingAndGlyphs">GG000800GGL11t1i;:,,.....,:;itfftt1;:::::itG08GLfCGCG0808G00088880088</text>
+<text class="a r" style="animation-delay:0.80s" x="69.0" y="251.5" textLength="351.9" lengthAdjust="spacingAndGlyphs">CCGGGGGCGLf1ii:::,,....,.,,,,,:::::,,,,,,:;tLLtttL0GCG088GG080088G08C</text>
+<text class="a r" style="animation-delay:0.85s" x="48.6" y="261.5" textLength="372.3" lengthAdjust="spacingAndGlyphs">G0GGGGGCCCGGGCt1i;::,,,,,,.,,,,,,,,,,,,,,,,,,::;;;ii11ttLGG008G88880G088G</text>
+<text class="a r" style="animation-delay:0.90s" x="48.6" y="271.5" textLength="377.4" lengthAdjust="spacingAndGlyphs">00G000GGG0000G11i;::,,,,,,.,,,,,,,,,,,,,,,,,,::;;;ii11tfLCG0G8000C80GG088C</text>
+<text class="a r" style="animation-delay:0.95s" x="48.6" y="281.5" textLength="392.7" lengthAdjust="spacingAndGlyphs">GCCG00GGG0880C1ii;::,,,,.......,,,,,,,,,,,,,:::;;ii11ttffLC0G880GG88880088800</text>
+<text class="a r" style="animation-delay:1.00s" x="53.7" y="291.5" textLength="387.6" lengthAdjust="spacingAndGlyphs">0GGCCG0GG00Gt11i;iii;::,,,,,,,.....,,,,,,,,:;;ii1111ttfffLG088G0088888888800</text>
+<text class="a r" style="animation-delay:1.05s" x="53.7" y="301.5" textLength="387.6" lengthAdjust="spacingAndGlyphs">0G0G0000G08Gt11tft1ffffLLf1;;:,,,,,:;;i1ffLLLftttfLftffffLLC088G000G8088888G</text>
+<text class="a r" style="animation-delay:1.10s" x="48.6" y="311.5" textLength="382.5" lengthAdjust="spacingAndGlyphs">CGG00008GC0001iLCft1ii;;i1tfft1;;:,;i1tfLLLt1ii111ttfLLLfffLCG8G08880808888</text>
+<text class="a r" style="animation-delay:1.15s" x="48.6" y="321.5" textLength="382.5" lengthAdjust="spacingAndGlyphs">CCCG8080G008Gi111ii1ffLLCCLft11;:,,;1tfftt1tffCLft1111ttffffLC088888888888C</text>
+<text class="a r" style="animation-delay:1.20s" x="48.6" y="331.5" textLength="382.5" lengthAdjust="spacingAndGlyphs">C  0GCCCCGCCCii:;itffi1LGL1ifi1i;,:i1tf1it1,1LGLffLft111tfffLLG0888GLG0f088</text>
+<text class="a r" style="animation-delay:1.25s" x="63.9" y="341.5" textLength="372.3" lengthAdjust="spacingAndGlyphs">0CG00tffttii:,,,::;;;;i1i;:ii;::i1tti:;ii;;;iiii;;;;;i1tffLLCCCCLLLCCt08G</text>
+<text class="a r" style="animation-delay:1.30s" x="74.1" y="351.5" textLength="357.0" lengthAdjust="spacingAndGlyphs">G8CLLt;1i;;:,,,::::;;;;iii;;;;i1ttt1i;;;;:::::::;;i11tffLLLLfttttLffL8</text>
+<text class="a r" style="animation-delay:1.35s" x="79.2" y="361.5" textLength="346.8" lengthAdjust="spacingAndGlyphs">CG0GC:1i;;::,::;;;:;;;;;;;;;;ii11iiiiii;;;;::;;iii1tfffLLLLGft1tft1L</text>
+<text class="a r" style="animation-delay:1.40s" x="84.3" y="371.5" textLength="341.7" lengthAdjust="spacingAndGlyphs">LGCi:ii;;::,:,::::::;;;i;;;;ii1111;::;;;:;;;;;iii1tffLLLftLLf1ff11G</text>
+<text class="a r" style="animation-delay:1.45s" x="104.7" y="381.5" textLength="316.2" lengthAdjust="spacingAndGlyphs">iii;;:::,,,::;iii;i::,:;iii11tti;::::::;;;i111tfLLLLftfLf1f1L8</text>
+<text class="a r" style="animation-delay:1.50s" x="109.8" y="391.5" textLength="306.0" lengthAdjust="spacingAndGlyphs">11i;;::,,:;i;;iii1;:;;;it111fLti;;:::::;ii1tttfLLLLLftffttGC</text>
+<text class="a r" style="animation-delay:1.55s" x="109.8" y="401.5" textLength="295.8" lengthAdjust="spacingAndGlyphs">L1ii;;:::;1;::;itLfttfLCGCLfft1i;;;::;;ii11ttffLLLLfttftfG</text>
+<text class="a r" style="animation-delay:1.60s" x="109.8" y="411.5" textLength="295.8" lengthAdjust="spacingAndGlyphs">f111i;;;;t1::::,,,::;11iiii;iii;;;iiiiii11ttfffLLLLttttC80</text>
+<text class="a r" style="animation-delay:1.65s" x="114.9" y="421.5" textLength="290.7" lengthAdjust="spacingAndGlyphs">Li1ii;itt;;;;;;:::::,:,::;;iiiiiiiiiii11tt1tffLLLLfCC0GLG</text>
+<text class="a r" style="animation-delay:1.70s" x="120.0" y="431.5" textLength="275.4" lengthAdjust="spacingAndGlyphs">1ii;;;t:;tC0Gt11i111tt1tttLfCCCCf1;;:i1fiitffLLLC88888</text>
+<text class="a r" style="animation-delay:1.75s" x="120.0" y="441.5" textLength="275.4" lengthAdjust="spacingAndGlyphs">f1ii;:;:::itL;;;::,.:,,;;11fffft;::,:itt:itfLLLL088888</text>
+<text class="a r" style="animation-delay:1.80s" x="125.1" y="451.5" textLength="265.2" lengthAdjust="spacingAndGlyphs">t11i;:::,,,:;ii;;;;iiiii11iii;;::,,;tf;:1fLLLLL8880L</text>
+<text class="a r" style="animation-delay:1.85s" x="130.2" y="461.5" textLength="249.9" lengthAdjust="spacingAndGlyphs">t11i;:,:,,:::::::::;;;;ii;ii;;::,:tfi:ifLLLLLL80C</text>
+<text class="a r" style="animation-delay:1.90s" x="135.3" y="471.5" textLength="229.5" lengthAdjust="spacingAndGlyphs">t11i;:::::::,,,,::::::;;;i;;::,;1ti:itfLLLLfL</text>
+<text class="a r" style="animation-delay:1.95s" x="140.4" y="481.5" textLength="224.4" lengthAdjust="spacingAndGlyphs">tt1i;;::::::,,,,,,,:;;;;;;;;;it1ii1fLLLLLLft</text>
+<text class="a r" style="animation-delay:2.00s" x="150.6" y="491.5" textLength="229.5" lengthAdjust="spacingAndGlyphs">t1ii:::,::,,,,,,:;;;:::;iii1t11tfLLLfLffL  88</text>
+<text class="a r" style="animation-delay:2.05s" x="155.7" y="501.5" textLength="229.5" lengthAdjust="spacingAndGlyphs">tt1i;;::::::::::;;;:;ii11ttttfLLLLfffff1i 088</text>
+<text class="a r" style="animation-delay:2.10s" x="160.8" y="511.5" textLength="229.5" lengthAdjust="spacingAndGlyphs">ttt1i;::::::,,:;;;ii1ttffffLLLLffftffii  8888</text>
+<text class="a r" style="animation-delay:2.15s" x="160.8" y="521.5" textLength="239.7" lengthAdjust="spacingAndGlyphs">:ttft1;;:::;:;;;i11tfLLLLLfffffttt1;,i; 888888C</text>
+<text class="a r" style="animation-delay:2.20s" x="160.8" y="531.5" textLength="244.8" lengthAdjust="spacingAndGlyphs">.111tftt1111111ttffLffffffffftt1i:,,::1888888888</text>
+<rect class="scan" x="18" y="81.5" width="449" height="2" fill="#9e7e38"/>
+<g class="l" style="animation-delay:0.50s"><text class="t h" x="488.8" y="30.0">ben@zechman</text><line x1="597.2" x2="1012.5" y1="25.0" y2="25.0" stroke="#8c959f" stroke-width="1"/></g>
+<text class="t l" style="animation-delay:0.57s" x="488.8" y="49.5"><tspan class="d">. </tspan><tspan class="k">Role</tspan>:<tspan class="d"> .......... </tspan><tspan class="v">Civil &amp; Environmental Engineering, B.S.</tspan></text>
+<text class="t l" style="animation-delay:0.64s" x="488.8" y="69.0"><tspan class="d">. </tspan><tspan class="k">Host</tspan>:<tspan class="d"> ............ </tspan><tspan class="v">Wake Forest University, Class of 2027</tspan></text>
+<text class="t l" style="animation-delay:0.71s" x="488.8" y="88.5"><tspan class="d">. </tspan><tspan class="k">Minor</tspan>:<tspan class="d"> ..................................... </tspan><tspan class="v">Mathematics</tspan></text>
+<text class="t l" style="animation-delay:0.78s" x="488.8" y="108.0"><tspan class="d">. </tspan><tspan class="k">Location</tspan>:<tspan class="d"> ............................ </tspan><tspan class="v">Winston-Salem, NC</tspan></text>
+<text class="t l" style="animation-delay:0.85s" x="488.8" y="127.5"><tspan class="d">. </tspan><tspan class="k">Focus</tspan>:<tspan class="d"> ... </tspan><tspan class="v">Structures, Cost Modeling, UAV Photogrammetry</tspan></text>
+<g class="l" style="animation-delay:0.99s"><text class="t h" x="488.8" y="166.5">- Experience</text><line x1="606.2" x2="1012.5" y1="161.5" y2="161.5" stroke="#8c959f" stroke-width="1"/></g>
+<text class="t l" style="animation-delay:1.06s" x="488.8" y="186.0"><tspan class="d">. </tspan><tspan class="k">ARCO/Murray</tspan>:<tspan class="d"> ........... </tspan><tspan class="v">Project Management Intern, 2026</tspan></text>
+<text class="t l" style="animation-delay:1.13s" x="488.8" y="205.5"><tspan class="d">. </tspan><tspan class="k">NYPA</tspan>:<tspan class="d"> ............... </tspan><tspan class="v">Civil/Structural Eng. Intern, 2025</tspan></text>
+<text class="t l" style="animation-delay:1.20s" x="488.8" y="225.0"><tspan class="d">. </tspan><tspan class="k">McCarthy</tspan><tspan class="d">.</tspan><tspan class="k">Eng</tspan>:<tspan class="d"> ........... </tspan><tspan class="v">Civil Engineering Intern, 2024</tspan></text>
+<text class="t l" style="animation-delay:1.27s" x="488.8" y="244.5"><tspan class="d">. </tspan><tspan class="k">Clayton</tspan><tspan class="d">.</tspan><tspan class="k">Lab</tspan>:<tspan class="d"> ..... </tspan><tspan class="v">Undergraduate Researcher, 2025 to now</tspan></text>
+<text class="t l" style="animation-delay:1.34s" x="488.8" y="264.0"><tspan class="d">. </tspan><tspan class="k">WFU</tspan><tspan class="d">.</tspan><tspan class="k">Football</tspan>:<tspan class="d"> .... </tspan><tspan class="v">Defensive Student Asst., 2023 to 2026</tspan></text>
+<g class="l" style="animation-delay:1.48s"><text class="t h" x="488.8" y="303.0">- Toolbox</text><line x1="579.1" x2="1012.5" y1="298.0" y2="298.0" stroke="#8c959f" stroke-width="1"/></g>
+<text class="t l" style="animation-delay:1.55s" x="488.8" y="322.5"><tspan class="d">. </tspan><tspan class="k">Code</tspan>:<tspan class="d"> ......................... </tspan><tspan class="v">MATLAB, Python, R, Excel</tspan></text>
+<text class="t l" style="animation-delay:1.62s" x="488.8" y="342.0"><tspan class="d">. </tspan><tspan class="k">Structures</tspan>:<tspan class="d"> ................ </tspan><tspan class="v">STAAD.Pro, RISA-3D, Mathcad</tspan></text>
+<text class="t l" style="animation-delay:1.69s" x="488.8" y="361.5"><tspan class="d">. </tspan><tspan class="k">BIM</tspan><tspan class="d">.</tspan><tspan class="k">CAD</tspan>:<tspan class="d"> ....... </tspan><tspan class="v">Civil 3D, Revit, SOLIDWORKS, Fusion 360</tspan></text>
+<text class="t l" style="animation-delay:1.76s" x="488.8" y="381.0"><tspan class="d">. </tspan><tspan class="k">Field</tspan>:<tspan class="d"> ........ </tspan><tspan class="v">Pix4D, DJI, Flyability Inspector 5 LiDAR</tspan></text>
+<text class="t l" style="animation-delay:1.83s" x="488.8" y="400.5"><tspan class="d">. </tspan><tspan class="k">PM</tspan>:<tspan class="d"> ................. </tspan><tspan class="v">Procore, Bluebeam Revu, MS Project</tspan></text>
+<g class="l" style="animation-delay:1.97s"><text class="t h" x="488.8" y="439.5">- Research</text><line x1="588.1" x2="1012.5" y1="434.5" y2="434.5" stroke="#8c959f" stroke-width="1"/></g>
+<text class="t l" style="animation-delay:2.04s" x="488.8" y="459.0"><tspan class="d">. </tspan><tspan class="k">Pipeline</tspan>:<tspan class="d"> ................ </tspan><tspan class="v">5 MATLAB scripts, 0 toolboxes</tspan></text>
+<text class="t l" style="animation-delay:2.11s" x="488.8" y="478.5"><tspan class="d">. </tspan><tspan class="k">Test</tspan>:<tspan class="d"> .......... </tspan><tspan class="v">9 of 9 members, under 0.7% median error</tspan></text>
+<text class="t l" style="animation-delay:2.18s" x="488.8" y="498.0"><tspan class="d">. </tspan><tspan class="k">LiDAR</tspan><tspan class="d">.</tspan><tspan class="k">Cost</tspan>:<tspan class="d"> .................. </tspan><tspan class="v">about 7.6x the camera kit</tspan></text>
+<g class="l" style="animation-delay:2.32s"><text class="t h" x="488.8" y="537.0">- Contact</text><line x1="579.1" x2="1012.5" y1="532.0" y2="532.0" stroke="#8c959f" stroke-width="1"/></g>
+<text class="t l" style="animation-delay:2.39s" x="488.8" y="556.5"><tspan class="d">. </tspan><tspan class="k">Email</tspan>:<tspan class="d"> ................................ </tspan><tspan class="v">zechbd23@wfu.edu</tspan></text>
+<text class="t l" style="animation-delay:2.46s" x="488.8" y="576.0"><tspan class="d">. </tspan><tspan class="k">LinkedIn</tspan>:<tspan class="d"> ............................. </tspan><tspan class="v">benjamin-zechman</tspan></text>
+</svg>

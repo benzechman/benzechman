@@ -1,8 +1,16 @@
-# Ben Zechman
+<a href="https://github.com/benzechman/benzechman">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="card_dark.svg">
+    <img alt="Ben Zechman: civil and environmental engineering student at Wake Forest University. ASCII portrait with a summary of experience, tools, research and contact." src="card_light.svg" width="100%">
+  </picture>
+</a>
 
-B.S. in Engineering (Civil and Environmental), Mathematics minor, Wake Forest University, Class of 2027 | Structural engineering, construction project management and cost modeling, UAV photogrammetry research
-
-[LinkedIn](https://www.linkedin.com/in/benjamin-zechman) | [Email](mailto:zechbd23@wfu.edu) | [Research website](https://claude.ai/artifact/6nhCG4uDQxnhLGCudsY5TE) | [Research code](https://github.com/benzechman/uav-photogrammetry-structural-measurement)
+<p align="center">
+  <a href="https://www.linkedin.com/in/benjamin-zechman">LinkedIn</a> |
+  <a href="mailto:zechbd23@wfu.edu">Email</a> |
+  <a href="https://claude.ai/artifact/6nhCG4uDQxnhLGCudsY5TE">Research website</a> |
+  <a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement">Research code</a>
+</p>
 
 ## About
 
