@@ -916,8 +916,21 @@ import re as _re0
 def si_path(slug):
     raw = open(S(f"logos/{slug}.svg"), encoding="utf-8").read()
     return _re0.search(r'<path d="([^"]+)"', raw).group(1)
+_IMG_CACHE = {}
+def img_logo_uri(slug, th):
+    """A downloaded product logo (sources/logos/downloaded/<slug>.png, or <slug>_dark.png in dark mode), as a small PNG data URI."""
+    key = (slug, th)
+    if key not in _IMG_CACHE:
+        f = S(f"logos/downloaded/{slug}_dark.png") if th == "dark" else None
+        if not (f and os.path.exists(f)): f = S(f"logos/downloaded/{slug}.png")
+        im = Image.open(f).convert("RGBA").resize((96, 96), Image.LANCZOS)
+        b = io.BytesIO(); im.save(b, "PNG", optimize=True)
+        _IMG_CACHE[key] = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    return _IMG_CACHE[key]
 def logo_mark(t, th, mark, x, y, size):
-    """A Simple Icons logo ('si:slug') at size px, or a monospace tile with a short code for a product without one."""
+    """A Simple Icons logo ('si:slug'), a downloaded logo ('img:slug'), or a monospace tile with a short code."""
+    if mark.startswith("img:"):
+        return f'<image x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" href="{img_logo_uri(mark[4:], th)}"/>'
     if mark.startswith("si:"):
         slug = mark[3:]; c = legible(SI_HEX[slug], t, th)
         return f'<svg x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" viewBox="0 0 24 24"><path fill="{c}" d="{si_path(slug)}"/></svg>'
@@ -926,13 +939,13 @@ def logo_mark(t, th, mark, x, y, size):
             f'<text class="mono" x="{x+size/2:.1f}" y="{y+size/2+fs*0.36:.1f}" text-anchor="middle" style="font-size:{fs}px">{E(mark)}</text>')
 
 SKILLS = [   # (category, [(name under the tile, mark)]); names and grouping from the CV skills list
- ("Data and modeling", 0, [("Python", "si:python"), ("MATLAB", "MAT"), ("RStudio", "si:rstudioide"), ("Microsoft Excel", "XLS")]),
- ("Construction management", 5, [("Procore", "PC"), ("Bluebeam Revu", "BB"), ("Microsoft Project", "MSP")]),
- ("Engineering and BIM", 0, [("STAAD.Pro", "STD"), ("RISA-3D", "R3D"), ("Civil 3D", "C3D"), ("Revit", "si:autodeskrevit"),
-                             ("SOLIDWORKS", "SW"), ("Fusion 360", "F360"), ("Mathcad", "MCD"), ("Hydraflow", "HYD")]),
- ("Reality capture", 0, [("Flyability Inspector 5 LiDAR", "FLY"), ("Pix4D", "P4D"), ("DJI drone photogrammetry", "si:dji")]),
+ ("Data and modeling", 0, [("Python", "si:python"), ("MATLAB", "img:matlab"), ("RStudio", "si:rstudioide"), ("Microsoft Excel", "img:excel")]),
+ ("Construction management", 5, [("Procore", "img:procore"), ("Bluebeam Revu", "img:bluebeam"), ("Microsoft Project", "img:msproject")]),
+ ("Engineering and BIM", 0, [("STAAD.Pro", "STD"), ("RISA-3D", "img:risa3d"), ("Civil 3D", "C3D"), ("Revit", "si:autodeskrevit"),
+                             ("SOLIDWORKS", "SW"), ("Fusion 360", "img:fusion360"), ("Mathcad", "img:mathcad"), ("Hydraflow", "HYD")]),
+ ("Reality capture", 0, [("Flyability Inspector 5 LiDAR", "img:flyability"), ("Pix4D", "img:pix4d"), ("DJI drone photogrammetry", "si:dji")]),
 ]
-CERTS = [("Procore Certified Project Manager (3 courses)", "PC"), ("Anthropic: MCP", "si:modelcontextprotocol"),
+CERTS = [("Procore Certified Project Manager (3 courses)", "img:procore"), ("Anthropic: MCP", "si:modelcontextprotocol"),
          ("Anthropic: Claude API", "si:claude"), ("Anthropic: AI Fluency", "si:anthropic")]
 def skills_grid(sec, t, th):
     """Skills as a grid of tool tiles grouped by the CV categories; certifications as small badges."""
@@ -960,7 +973,7 @@ def skills_grid(sec, t, th):
             for j, (name, mark) in enumerate(CERTS):
                 by = y + 12 + j * 28.5; bw = 36 + len(name) * 12.5 * 0.61 + 14
                 o = (f'<rect class="badge" x="{cx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="24" rx="12"/>'
-                     + (logo_mark(t, th, mark, cx + 9, by + 4, 16) if mark.startswith("si:") else
+                     + (logo_mark(t, th, mark, cx + 9, by + 4, 16) if mark.startswith(("si:", "img:")) else
                         f'<text class="mono" x="{cx+18:.1f}" y="{by+16.5:.1f}" text-anchor="middle" style="font-size:10px">{E(mark)}</text>')
                      + f'<text class="bt" x="{cx+34:.1f}" y="{by+16.5:.1f}">{E(name)}</text>')
                 sec.add(by + 2 + j * 0.001, f'<g class="pop fx" style="animation-delay:@T+{0.25+0.08*j:.2f}@">{o}</g>')
@@ -1304,23 +1317,25 @@ def content(t, th):
     M = fx_pix(make_pix("mcc", 110, 2, th, crop=(0, 0, 2550, 1017), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten"))
     hdr(s, "McCarthy Engineering Associates, Inc.", "Civil Engineering Intern", "Reading, PA  |  May 2024 to August 2024", fx_layers(M, split_random(M.img, 12), step=0.09, fade=0.2))
     s.y += 8
-    fl(s, "L", art_drainage(t, th), [
-      ("p", "Checked stormwater management plans, BMPs, and land development plans against local codes for zoning, erosion control, drainage, and utilities."),
+    fl(s, "L", art_drainage(t, th, wpx=140), [
+      ("p", "Checked stormwater management plans, BMPs, and land development plans against local codes."),
       ("b", "Delineated drainage areas in AutoCAD Civil 3D and modeled runoff in Hydraflow Hydrographs."),
-      ("b", "First cost estimate: preliminarily pricing parts of the Stone House Park parking lot in Wyomissing."),
-      ("b", "Logged over 85 hours of surveying: as-built, boundary, topographic, and stakeout."),
+      ("b", "Logged over 85 hours of surveying."),
       ])
     s.y += 8; repo_tag(s, t, "mccarthy-civil-engineering-internship"); s.y -= 6
 
     # ---------------- football
-    s = new("06_football", "Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, Winston-Salem, NC, August 2023 to January 2026. Signaled the defensive play calls from the sideline in every game and practice of the 2025 season.")
+    s = new("06_football", "Wake Forest University Football (ACC), Defensive Student Assistant (2025) with the responsibilities of a graduate assistant on a Division I athletics schedule; Student Manager (2023 to 2024). Winston-Salem, NC, August 2023 to January 2026. Signaled the defensive play calls from the sideline in every game and practice of the 2025 season.")
     s.y += 2
     D = art_deacon(t, th, scale=1)
     place_fx(s, D, X0, s.y - 18)
     tx = X0 + D.w + 26
     s.t(tx, "Wake Forest University Football (ACC)", "org"); s.y += 24
-    s.t(tx, "Student Manager, then Defensive Student Assistant", "v b"); s.y += 22
-    s.t(tx, "Winston-Salem, NC  |  August 2023 to January 2026", "mu"); s.y += 24
+    s.t(tx, "Defensive Student Assistant (2025)", "v b"); s.y += 22
+    for ln in wrap("With the responsibilities of a graduate assistant on a Division I athletics schedule", int((W - X0 - tx) / CW)):
+        s.t(tx, ln, "k b"); s.y += LH
+    s.y += 2
+    s.t(tx, "Student Manager (2023 to 2024)  |  Winston-Salem, NC  |  August 2023 to January 2026", "mu"); s.y += 24
     for ln in wrap("Signaled the defensive play calls from the sideline in every game and practice of the 2025 season.", int((W - X0 - tx) / CW)):
         s.t(tx, ln); s.y += LH
     s.y = max(s.y, D.bottom + 8) + 14
