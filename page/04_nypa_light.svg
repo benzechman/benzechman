@@ -6,43 +6,43 @@
 .sm{font-size:12.5px;fill:#57606a}.ph{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1.5;stroke-dasharray:7 6}.phl{fill:#f6f8fa;stroke:#afb8c1}
 .px,.pxi{image-rendering:pixelated}.px{animation:grow 1.6s both}@keyframes grow{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 .l{animation:in .45s ease-out both}@keyframes in{from{opacity:0}to{opacity:1}}
-.scan{fill:#9e7e38;opacity:0;animation:scan 3.70s linear 16.52s 1 both}
+.scan{fill:#9e7e38;opacity:0;animation:scan 3.70s linear 14.25s 1 both}
 @keyframes scan{0%{transform:translateY(0);opacity:.85}99%{opacity:.85}100%{transform:translateY(777px);opacity:0}}
 .cur{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.l,.scan,.cur,.px{animation:none}.scan{opacity:0}}
 .art{font-weight:700}</style>
-<text class="l org" style="animation-delay:16.65s" x="12.0" y="26.0">New York Power Authority (NYPA)</text>
-<text class="l mu" style="animation-delay:16.65s" x="908.0" y="26.0" text-anchor="end">White Plains, NY</text>
-<text class="l v b" style="animation-delay:16.77s" x="12.0" y="52.0">Civil/Structural Engineering Developmental Intern</text>
-<text class="l mu" style="animation-delay:16.77s" x="908.0" y="52.0" text-anchor="end">June 2025 to August 2025</text>
-<text class="l " style="animation-delay:16.93s" x="12.0" y="86.0"><tspan class="g b">## </tspan><tspan class="b">ACI 318 Calculation Tool</tspan></text>
-<text class="l " style="animation-delay:17.06s" x="12.0" y="112.0">I constructed an Excel calculation engine for ACI 318-14</text>
-<text class="l " style="animation-delay:17.17s" x="12.0" y="136.0">sections 25.4 and 25.5. It allows engineers in the field</text>
-<text class="l " style="animation-delay:17.29s" x="12.0" y="160.0">to enter bar sizes and lengths that were common to</text>
-<g class="l" style="animation-delay:17.30s"><rect class="ph" x="578" y="68.0" width="330" height="190" rx="10"/><rect class="phl" x="611.6" y="148.0" width="262.8" height="30" rx="6"/><text class="sm" x="743.0" y="167.5" text-anchor="middle">visual: ACI 318 calculation tool</text></g>
-<text class="l " style="animation-delay:17.40s" x="12.0" y="184.0">NYPA's standards, and it returns development lengths,</text>
-<text class="l " style="animation-delay:17.51s" x="12.0" y="208.0">lap splices, and hook embedments with pass or fail</text>
-<text class="l " style="animation-delay:17.63s" x="12.0" y="232.0">outputs and an assumption log, enabling quick shop</text>
-<text class="l " style="animation-delay:17.74s" x="12.0" y="256.0">drawing checks. It cut a reinforcement check from hours</text>
-<text class="l " style="animation-delay:17.86s" x="12.0" y="280.0">to minutes.</text>
-<text class="l " style="animation-delay:18.02s" x="364.0" y="314.0"><tspan class="g b">## </tspan><tspan class="b">Mine Kill Boat Launch Review</tspan></text>
-<text class="l mu" style="animation-delay:18.14s" x="364.0" y="340.0">Blenheim-Gilboa Hydroelectric Project</text>
-<text class="l " style="animation-delay:18.29s" x="364.0" y="370.0">I reviewed structural shop drawings and IFC plans for a</text>
-<g class="l" style="animation-delay:18.39s"><rect class="ph" x="12" y="296.0" width="330" height="190" rx="10"/><rect class="phl" x="56.7" y="376.0" width="240.6" height="30" rx="6"/><text class="sm" x="177.0" y="395.5" text-anchor="middle">visual: Mine Kill Boat Launch</text></g>
-<text class="l " style="animation-delay:18.40s" x="364.0" y="394.0">new boat ramp and slab-on-grade, helping verify</text>
-<text class="l " style="animation-delay:18.51s" x="364.0" y="418.0">reinforcement and site details against ACI 318 and</text>
-<text class="l " style="animation-delay:18.63s" x="364.0" y="442.0">NYSDOT standards. I also completed the concrete takeoffs</text>
-<text class="l " style="animation-delay:18.74s" x="364.0" y="466.0">for this project, including the main launch slab.</text>
-<text class="l " style="animation-delay:18.96s" x="12.0" y="512.0"><tspan class="g b">## </tspan><tspan class="b">Site Visits and Inspection</tspan></text>
-<text class="l " style="animation-delay:19.09s" x="12.0" y="538.0">I had the chance to visit the Mine Kill Boat Launch, the</text>
-<text class="l " style="animation-delay:19.20s" x="12.0" y="562.0">Niagara Bridge project, and St. Lawrence in Massena over</text>
-<text class="l " style="animation-delay:19.31s" x="12.0" y="586.0">the summer, where I observed reinforcement placement and</text>
-<g class="l" style="animation-delay:19.33s"><rect class="ph" x="578" y="494.0" width="330" height="190" rx="10"/><rect class="phl" x="604.2" y="574.0" width="277.6" height="30" rx="6"/><text class="sm" x="743.0" y="593.5" text-anchor="middle">visual: site visits and inspection</text></g>
-<text class="l " style="animation-delay:19.43s" x="12.0" y="610.0">ADA curb ramp construction and took field measurements</text>
-<text class="l " style="animation-delay:19.54s" x="12.0" y="634.0">on site.</text>
-<text class="l " style="animation-delay:19.70s" x="12.0" y="668.0"><tspan class="g b">&gt; </tspan>I tagged defects in Inspector 5 drone data for the St.</text>
-<text class="l " style="animation-delay:19.82s" x="31.3" y="692.0">Lawrence-FDR Power Project eel ladder, then wrote</text>
-<text class="l " style="animation-delay:19.93s" x="31.3" y="716.0">repair narratives that contractors could execute, covering the saw-cut, rebar</text>
-<text class="l " style="animation-delay:20.05s" x="31.3" y="740.0">cleaning and passivation, bonding agent, repair mortar, curing, and QC checks.</text>
+<text class="l org" style="animation-delay:14.38s" x="12.0" y="26.0">New York Power Authority (NYPA)</text>
+<text class="l mu" style="animation-delay:14.38s" x="908.0" y="26.0" text-anchor="end">White Plains, NY</text>
+<text class="l v b" style="animation-delay:14.50s" x="12.0" y="52.0">Civil/Structural Engineering Developmental Intern</text>
+<text class="l mu" style="animation-delay:14.50s" x="908.0" y="52.0" text-anchor="end">June 2025 to August 2025</text>
+<text class="l " style="animation-delay:14.66s" x="12.0" y="86.0"><tspan class="g b">## </tspan><tspan class="b">ACI 318 Calculation Tool</tspan></text>
+<text class="l " style="animation-delay:14.79s" x="12.0" y="112.0">I constructed an Excel calculation engine for ACI 318-14</text>
+<text class="l " style="animation-delay:14.90s" x="12.0" y="136.0">sections 25.4 and 25.5. It allows engineers in the field</text>
+<text class="l " style="animation-delay:15.01s" x="12.0" y="160.0">to enter bar sizes and lengths that were common to</text>
+<g class="l" style="animation-delay:15.03s"><rect class="ph" x="578" y="68.0" width="330" height="190" rx="10"/><rect class="phl" x="611.6" y="148.0" width="262.8" height="30" rx="6"/><text class="sm" x="743.0" y="167.5" text-anchor="middle">visual: ACI 318 calculation tool</text></g>
+<text class="l " style="animation-delay:15.13s" x="12.0" y="184.0">NYPA's standards, and it returns development lengths,</text>
+<text class="l " style="animation-delay:15.24s" x="12.0" y="208.0">lap splices, and hook embedments with pass or fail</text>
+<text class="l " style="animation-delay:15.36s" x="12.0" y="232.0">outputs and an assumption log, enabling quick shop</text>
+<text class="l " style="animation-delay:15.47s" x="12.0" y="256.0">drawing checks. It cut a reinforcement check from hours</text>
+<text class="l " style="animation-delay:15.59s" x="12.0" y="280.0">to minutes.</text>
+<text class="l " style="animation-delay:15.75s" x="364.0" y="314.0"><tspan class="g b">## </tspan><tspan class="b">Mine Kill Boat Launch Review</tspan></text>
+<text class="l mu" style="animation-delay:15.87s" x="364.0" y="340.0">Blenheim-Gilboa Hydroelectric Project</text>
+<text class="l " style="animation-delay:16.01s" x="364.0" y="370.0">I reviewed structural shop drawings and IFC plans for a</text>
+<g class="l" style="animation-delay:16.11s"><rect class="ph" x="12" y="296.0" width="330" height="190" rx="10"/><rect class="phl" x="56.7" y="376.0" width="240.6" height="30" rx="6"/><text class="sm" x="177.0" y="395.5" text-anchor="middle">visual: Mine Kill Boat Launch</text></g>
+<text class="l " style="animation-delay:16.13s" x="364.0" y="394.0">new boat ramp and slab-on-grade, helping verify</text>
+<text class="l " style="animation-delay:16.24s" x="364.0" y="418.0">reinforcement and site details against ACI 318 and</text>
+<text class="l " style="animation-delay:16.36s" x="364.0" y="442.0">NYSDOT standards. I also completed the concrete takeoffs</text>
+<text class="l " style="animation-delay:16.47s" x="364.0" y="466.0">for this project, including the main launch slab.</text>
+<text class="l " style="animation-delay:16.69s" x="12.0" y="512.0"><tspan class="g b">## </tspan><tspan class="b">Site Visits and Inspection</tspan></text>
+<text class="l " style="animation-delay:16.81s" x="12.0" y="538.0">I had the chance to visit the Mine Kill Boat Launch, the</text>
+<text class="l " style="animation-delay:16.93s" x="12.0" y="562.0">Niagara Bridge project, and St. Lawrence in Massena over</text>
+<text class="l " style="animation-delay:17.04s" x="12.0" y="586.0">the summer, where I observed reinforcement placement and</text>
+<g class="l" style="animation-delay:17.06s"><rect class="ph" x="578" y="494.0" width="330" height="190" rx="10"/><rect class="phl" x="604.2" y="574.0" width="277.6" height="30" rx="6"/><text class="sm" x="743.0" y="593.5" text-anchor="middle">visual: site visits and inspection</text></g>
+<text class="l " style="animation-delay:17.16s" x="12.0" y="610.0">ADA curb ramp construction and took field measurements</text>
+<text class="l " style="animation-delay:17.27s" x="12.0" y="634.0">on site.</text>
+<text class="l " style="animation-delay:17.43s" x="12.0" y="668.0"><tspan class="g b">&gt; </tspan>I tagged defects in Inspector 5 drone data for the St.</text>
+<text class="l " style="animation-delay:17.55s" x="31.3" y="692.0">Lawrence-FDR Power Project eel ladder, then wrote</text>
+<text class="l " style="animation-delay:17.66s" x="31.3" y="716.0">repair narratives that contractors could execute, covering the saw-cut, rebar</text>
+<text class="l " style="animation-delay:17.78s" x="31.3" y="740.0">cleaning and passivation, bonding agent, repair mortar, curing, and QC checks.</text>
 <rect class="scan" x="0" y="0" width="920" height="2" rx="1"/>
 </svg>

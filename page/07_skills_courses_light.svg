@@ -6,57 +6,57 @@
 .sm{font-size:12.5px;fill:#57606a}.ph{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1.5;stroke-dasharray:7 6}.phl{fill:#f6f8fa;stroke:#afb8c1}
 .px,.pxi{image-rendering:pixelated}.px{animation:grow 1.6s both}@keyframes grow{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 .l{animation:in .45s ease-out both}@keyframes in{from{opacity:0}to{opacity:1}}
-.scan{fill:#9e7e38;opacity:0;animation:scan 4.42s linear 29.81s 1 both}
+.scan{fill:#9e7e38;opacity:0;animation:scan 4.42s linear 27.54s 1 both}
 @keyframes scan{0%{transform:translateY(0);opacity:.85}99%{opacity:.85}100%{transform:translateY(928px);opacity:0}}
 .cur{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.l,.scan,.cur,.px{animation:none}.scan{opacity:0}}
 .art{font-weight:700}</style>
-<g class="l" style="animation-delay:29.97s"><text class="lab" x="12" y="32.0">SKILLS</text><line class="rl" x1="88.4" x2="908" y1="27.5" y2="27.5"/></g>
-<text class="l " style="animation-delay:30.14s" x="12.0" y="68.0"><tspan class="k">Data and modeling:</tspan></text>
-<text class="l v" style="animation-delay:30.25s" x="31.3" y="92.0">Python, MATLAB, RStudio, Microsoft Excel (cost leveling, lifecycle and risk</text>
-<text class="l v" style="animation-delay:30.37s" x="31.3" y="116.0">modeling)</text>
-<text class="l " style="animation-delay:30.51s" x="12.0" y="146.0"><tspan class="k">Engineering and BIM:</tspan></text>
-<text class="l v" style="animation-delay:30.62s" x="31.3" y="170.0">STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow</text>
-<text class="l " style="animation-delay:30.77s" x="12.0" y="200.0"><tspan class="k">Construction management:</tspan></text>
-<text class="l v" style="animation-delay:30.88s" x="31.3" y="224.0">Procore, Bluebeam Revu, Microsoft Project</text>
-<text class="l " style="animation-delay:31.02s" x="12.0" y="254.0"><tspan class="k">Reality capture:</tspan></text>
-<text class="l v" style="animation-delay:31.14s" x="31.3" y="278.0">Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry</text>
-<text class="l " style="animation-delay:31.28s" x="12.0" y="308.0"><tspan class="k">Certifications:</tspan></text>
-<text class="l v" style="animation-delay:31.40s" x="31.3" y="332.0">Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI</text>
-<text class="l v" style="animation-delay:31.51s" x="31.3" y="356.0">Fluency</text>
-<g class="l" style="animation-delay:31.75s"><text class="lab" x="12" y="406.0">COURSES</text><line class="rl" x1="98.8" x2="908" y1="401.5" y2="401.5"/></g>
-<text class="l " style="animation-delay:31.92s" x="12.0" y="442.0"><tspan class="k">EGR 111</tspan></text>
-<text class="l v" style="animation-delay:31.92s" x="108.3" y="442.0">Introduction to Engineering: Thinking and Practice</text>
-<text class="l " style="animation-delay:32.03s" x="12.0" y="466.0"><tspan class="k">EGR 112</tspan></text>
-<text class="l v" style="animation-delay:32.03s" x="108.3" y="466.0">Introduction to Engineering Measurement and Analysis</text>
-<text class="l " style="animation-delay:32.15s" x="12.0" y="490.0"><tspan class="k">EGR 211</tspan></text>
-<text class="l v" style="animation-delay:32.15s" x="108.3" y="490.0">Materials and Mechanics</text>
-<text class="l " style="animation-delay:32.26s" x="12.0" y="514.0"><tspan class="k">EGR 212</tspan></text>
-<text class="l v" style="animation-delay:32.26s" x="108.3" y="514.0">Transport Phenomena</text>
-<text class="l " style="animation-delay:32.38s" x="12.0" y="538.0"><tspan class="k">EGR 213</tspan></text>
-<text class="l v" style="animation-delay:32.38s" x="108.3" y="538.0">Mechanical Computer Aided Design I</text>
-<text class="l " style="animation-delay:32.49s" x="12.0" y="562.0"><tspan class="k">EGR 311</tspan></text>
-<text class="l v" style="animation-delay:32.49s" x="108.3" y="562.0">Control Systems and Instrumentation</text>
-<text class="l " style="animation-delay:32.60s" x="12.0" y="586.0"><tspan class="k">EGR 312</tspan></text>
-<text class="l v" style="animation-delay:32.60s" x="108.3" y="586.0">Computational Modeling in Engineering</text>
-<text class="l " style="animation-delay:32.72s" x="12.0" y="610.0"><tspan class="k">EGR 313</tspan></text>
-<text class="l v" style="animation-delay:32.72s" x="108.3" y="610.0">Capstone Design I</text>
-<text class="l " style="animation-delay:32.83s" x="12.0" y="634.0"><tspan class="k">EGR 314</tspan></text>
-<text class="l v" style="animation-delay:32.83s" x="108.3" y="634.0">Capstone Design II (in progress)</text>
-<text class="l " style="animation-delay:32.95s" x="12.0" y="658.0"><tspan class="k">EGR 315</tspan></text>
-<text class="l v" style="animation-delay:32.95s" x="108.3" y="658.0">Capstone Design III (Spring 2027)</text>
-<text class="l " style="animation-delay:33.06s" x="12.0" y="682.0"><tspan class="k">EGR 319</tspan></text>
-<text class="l v" style="animation-delay:33.06s" x="108.3" y="682.0">Environmental Engineering</text>
-<text class="l " style="animation-delay:33.18s" x="12.0" y="706.0"><tspan class="k">EGR 332</tspan></text>
-<text class="l v" style="animation-delay:33.18s" x="108.3" y="706.0">Structural Engineering (in progress)</text>
-<text class="l " style="animation-delay:33.29s" x="12.0" y="730.0"><tspan class="k">EGR 355</tspan></text>
-<text class="l v" style="animation-delay:33.29s" x="108.3" y="730.0">Engineering Economics</text>
-<text class="l " style="animation-delay:33.40s" x="12.0" y="754.0"><tspan class="k">EGR 381</tspan></text>
-<text class="l v" style="animation-delay:33.40s" x="108.3" y="754.0">Engineering Research (in progress)</text>
-<text class="l " style="animation-delay:33.57s" x="12.0" y="788.0">Math minor: Calculus I and II, Multivariable Calculus, Linear Algebra,</text>
-<text class="l " style="animation-delay:33.68s" x="12.0" y="812.0">Differential Equations, Multivariable Analysis, Mathematics and Social Justice,</text>
-<text class="l " style="animation-delay:33.80s" x="12.0" y="836.0">Statistics</text>
-<text class="l mu" style="animation-delay:33.99s" x="12.0" y="876.0">zechbd23@wfu.edu  |  linkedin.com/in/benjamin-zechman  |  github.com/benzechman  |  Winston-Salem, NC</text>
-<text class="l " style="animation-delay:34.15s" x="12.0" y="910.0"><tspan class="g b">ben@zechman</tspan><tspan class="mu">:~$ </tspan><tspan class="cur">&#9608;</tspan></text>
+<g class="l" style="animation-delay:27.70s"><text class="lab" x="12" y="32.0">SKILLS</text><line class="rl" x1="88.4" x2="908" y1="27.5" y2="27.5"/></g>
+<text class="l " style="animation-delay:27.87s" x="12.0" y="68.0"><tspan class="k">Data and modeling:</tspan></text>
+<text class="l v" style="animation-delay:27.98s" x="31.3" y="92.0">Python, MATLAB, RStudio, Microsoft Excel (cost leveling, lifecycle and risk</text>
+<text class="l v" style="animation-delay:28.10s" x="31.3" y="116.0">modeling)</text>
+<text class="l " style="animation-delay:28.24s" x="12.0" y="146.0"><tspan class="k">Engineering and BIM:</tspan></text>
+<text class="l v" style="animation-delay:28.35s" x="31.3" y="170.0">STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow</text>
+<text class="l " style="animation-delay:28.50s" x="12.0" y="200.0"><tspan class="k">Construction management:</tspan></text>
+<text class="l v" style="animation-delay:28.61s" x="31.3" y="224.0">Procore, Bluebeam Revu, Microsoft Project</text>
+<text class="l " style="animation-delay:28.75s" x="12.0" y="254.0"><tspan class="k">Reality capture:</tspan></text>
+<text class="l v" style="animation-delay:28.87s" x="31.3" y="278.0">Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry</text>
+<text class="l " style="animation-delay:29.01s" x="12.0" y="308.0"><tspan class="k">Certifications:</tspan></text>
+<text class="l v" style="animation-delay:29.12s" x="31.3" y="332.0">Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI</text>
+<text class="l v" style="animation-delay:29.24s" x="31.3" y="356.0">Fluency</text>
+<g class="l" style="animation-delay:29.48s"><text class="lab" x="12" y="406.0">COURSES</text><line class="rl" x1="98.8" x2="908" y1="401.5" y2="401.5"/></g>
+<text class="l " style="animation-delay:29.65s" x="12.0" y="442.0"><tspan class="k">EGR 111</tspan></text>
+<text class="l v" style="animation-delay:29.65s" x="108.3" y="442.0">Introduction to Engineering: Thinking and Practice</text>
+<text class="l " style="animation-delay:29.76s" x="12.0" y="466.0"><tspan class="k">EGR 112</tspan></text>
+<text class="l v" style="animation-delay:29.76s" x="108.3" y="466.0">Introduction to Engineering Measurement and Analysis</text>
+<text class="l " style="animation-delay:29.88s" x="12.0" y="490.0"><tspan class="k">EGR 211</tspan></text>
+<text class="l v" style="animation-delay:29.88s" x="108.3" y="490.0">Materials and Mechanics</text>
+<text class="l " style="animation-delay:29.99s" x="12.0" y="514.0"><tspan class="k">EGR 212</tspan></text>
+<text class="l v" style="animation-delay:29.99s" x="108.3" y="514.0">Transport Phenomena</text>
+<text class="l " style="animation-delay:30.10s" x="12.0" y="538.0"><tspan class="k">EGR 213</tspan></text>
+<text class="l v" style="animation-delay:30.10s" x="108.3" y="538.0">Mechanical Computer Aided Design I</text>
+<text class="l " style="animation-delay:30.22s" x="12.0" y="562.0"><tspan class="k">EGR 311</tspan></text>
+<text class="l v" style="animation-delay:30.22s" x="108.3" y="562.0">Control Systems and Instrumentation</text>
+<text class="l " style="animation-delay:30.33s" x="12.0" y="586.0"><tspan class="k">EGR 312</tspan></text>
+<text class="l v" style="animation-delay:30.33s" x="108.3" y="586.0">Computational Modeling in Engineering</text>
+<text class="l " style="animation-delay:30.45s" x="12.0" y="610.0"><tspan class="k">EGR 313</tspan></text>
+<text class="l v" style="animation-delay:30.45s" x="108.3" y="610.0">Capstone Design I</text>
+<text class="l " style="animation-delay:30.56s" x="12.0" y="634.0"><tspan class="k">EGR 314</tspan></text>
+<text class="l v" style="animation-delay:30.56s" x="108.3" y="634.0">Capstone Design II (in progress)</text>
+<text class="l " style="animation-delay:30.68s" x="12.0" y="658.0"><tspan class="k">EGR 315</tspan></text>
+<text class="l v" style="animation-delay:30.68s" x="108.3" y="658.0">Capstone Design III (Spring 2027)</text>
+<text class="l " style="animation-delay:30.79s" x="12.0" y="682.0"><tspan class="k">EGR 319</tspan></text>
+<text class="l v" style="animation-delay:30.79s" x="108.3" y="682.0">Environmental Engineering</text>
+<text class="l " style="animation-delay:30.90s" x="12.0" y="706.0"><tspan class="k">EGR 332</tspan></text>
+<text class="l v" style="animation-delay:30.90s" x="108.3" y="706.0">Structural Engineering (in progress)</text>
+<text class="l " style="animation-delay:31.02s" x="12.0" y="730.0"><tspan class="k">EGR 355</tspan></text>
+<text class="l v" style="animation-delay:31.02s" x="108.3" y="730.0">Engineering Economics</text>
+<text class="l " style="animation-delay:31.13s" x="12.0" y="754.0"><tspan class="k">EGR 381</tspan></text>
+<text class="l v" style="animation-delay:31.13s" x="108.3" y="754.0">Engineering Research (in progress)</text>
+<text class="l " style="animation-delay:31.30s" x="12.0" y="788.0">Math minor: Calculus I and II, Multivariable Calculus, Linear Algebra,</text>
+<text class="l " style="animation-delay:31.41s" x="12.0" y="812.0">Differential Equations, Multivariable Analysis, Mathematics and Social Justice,</text>
+<text class="l " style="animation-delay:31.52s" x="12.0" y="836.0">Statistics</text>
+<text class="l mu" style="animation-delay:31.71s" x="12.0" y="876.0">zechbd23@wfu.edu  |  linkedin.com/in/benjamin-zechman  |  github.com/benzechman  |  Winston-Salem, NC</text>
+<text class="l " style="animation-delay:31.88s" x="12.0" y="910.0"><tspan class="g b">ben@zechman</tspan><tspan class="mu">:~$ </tspan><tspan class="cur">&#9608;</tspan></text>
 <rect class="scan" x="0" y="0" width="920" height="2" rx="1"/>
 </svg>

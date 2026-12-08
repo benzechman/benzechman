@@ -1,6 +1,14 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="page/01_hero_dark.svg"><img alt="Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics." src="page/01_hero_light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/01_hero_dark.svg"><img alt="Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics. 2025 to present: Clayton Lab, Undergraduate Researcher. 2026: ARCO/Murray, Project Management Intern, Industrial Team. 2025: New York Power Authority, Civil/Structural Engineering Developmental Intern. 2024: McCarthy Engineering, Civil Engineering Intern. 2023 to 2026: Wake Forest Football, Student Manager, then Defensive Student Assistant." src="page/01_hero_light.svg" width="100%"></picture>
 
-<a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement"><picture><source media="(prefers-color-scheme: dark)" srcset="page/02_research_dark.svg"><img alt="Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, August 2025 to present. Five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with a water tower scan and a footbridge point cloud." src="page/02_research_light.svg" width="100%"></picture></a>
+<p align="center">
+  <a href="https://www.linkedin.com/in/benjamin-zechman"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_linkedin_dark.svg"><img alt="LinkedIn" src="page/cta_linkedin_light.svg" height="38"></picture></a>
+  <a href="mailto:zechbd23@wfu.edu"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_email_dark.svg"><img alt="Email" src="page/cta_email_light.svg" height="38"></picture></a>
+  <a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_code_dark.svg"><img alt="Research code" src="page/cta_code_light.svg" height="38"></picture></a>
+  <a href="https://claude.ai/artifact/6nhCG4uDQxnhLGCudsY5TE"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_website_dark.svg"><img alt="Research website" src="page/cta_website_light.svg" height="38"></picture></a>
+  <a href="https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_map_dark.svg"><img alt="Reynolds Railway map" src="page/cta_map_light.svg" height="38"></picture></a>
+</p>
+
+<a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement"><picture><source media="(prefers-color-scheme: dark)" srcset="page/02_research_dark.svg"><img alt="Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, August 2025 to present. Five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with a water tower scan. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement" src="page/02_research_light.svg" width="100%"></picture></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="page/03_arco_dark.svg"><img alt="Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Shown with the ARCO Murray logo and a rendering of the cross-dock warehouse." src="page/03_arco_light.svg" width="100%"></picture>
 
@@ -15,8 +23,8 @@
 <p align="center">
   <a href="https://www.linkedin.com/in/benjamin-zechman">LinkedIn</a> |
   <a href="mailto:zechbd23@wfu.edu">Email</a> |
-  <a href="https://claude.ai/artifact/6nhCG4uDQxnhLGCudsY5TE">Research website</a> |
   <a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement">Research code</a> |
+  <a href="https://claude.ai/artifact/6nhCG4uDQxnhLGCudsY5TE">Research website</a> |
   <a href="https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G">Reynolds Railway map</a>
 </p>
 
@@ -40,13 +48,14 @@ I have had the chance to research under Dr. Clayton, Chair of Wake Forest's Depa
 
 The pipeline, built entirely in MATLAB, cleans the raw point cloud and automatically separates individual structural members by geometry, surface patching, and spatial density. I researched the point-cloud methods behind each stage and wrote the pipeline as five scripts in base MATLAB with no toolboxes, coding the noise filtering, surface segmentation, and geometric primitive fitting myself and using AI coding agents to help build, audit, and batch-run the code. It measures each member's shape, orientation, and cross section, then scores the results against reference measurements in an automated pass/fail report.
 
-
 When looking to test it, I constructed a synthetic system that generates progressively degraded models of a pedestrian bridge with known dimensions and traces each measurement failure back to the stage that caused it. I am now constructing a report as well as looking to verify the scripts on further field examples.
 
 The point cloud runs through five scripts in base MATLAB. S1 cleans out noise and stray points, S2 separates the structure from the ground, S3 splits it into flat surface patches, S4 joins the patches into members and measures each one, and S5 checks every member against the known truss.
 
 - I verified the system on five synthetic point clouds of one truss with known member sizes and rising noise and clutter; on four of five it matched nine of nine members with a median length error under 0.7%.
 - I am now in the process of constructing a report that we are looking to move to publication by the conclusion of my time at WFU.
+
+Code, method and results: [github.com/benzechman/uav-photogrammetry-structural-measurement](https://github.com/benzechman/uav-photogrammetry-structural-measurement)
 
 ## Professional Experience
 

@@ -6,47 +6,47 @@
 .sm{font-size:12.5px;fill:#57606a}.ph{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1.5;stroke-dasharray:7 6}.phl{fill:#f6f8fa;stroke:#afb8c1}
 .px,.pxi{image-rendering:pixelated}.px{animation:grow 1.6s both}@keyframes grow{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 .l{animation:in .45s ease-out both}@keyframes in{from{opacity:0}to{opacity:1}}
-.scan{fill:#9e7e38;opacity:0;animation:scan 4.10s linear 20.22s 1 both}
+.scan{fill:#9e7e38;opacity:0;animation:scan 4.10s linear 17.95s 1 both}
 @keyframes scan{0%{transform:translateY(0);opacity:.85}99%{opacity:.85}100%{transform:translateY(860px);opacity:0}}
 .cur{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.l,.scan,.cur,.px{animation:none}.scan{opacity:0}}
 .art{font-weight:700}</style>
-<text class="l org" style="animation-delay:20.35s" x="12.0" y="26.0">McCarthy Engineering Associates, Inc.</text>
-<text class="l mu" style="animation-delay:20.35s" x="908.0" y="26.0" text-anchor="end">Reading, PA</text>
-<text class="l v b" style="animation-delay:20.47s" x="12.0" y="52.0">Civil Engineering Intern</text>
-<text class="l mu" style="animation-delay:20.47s" x="908.0" y="52.0" text-anchor="end">May 2024 to August 2024</text>
-<text class="l " style="animation-delay:20.63s" x="364.0" y="86.0">I had the chance to check stormwater management plans,</text>
-<text class="l " style="animation-delay:20.75s" x="364.0" y="110.0">BMPs, and land development plans against local codes for</text>
-<text class="l " style="animation-delay:20.86s" x="364.0" y="134.0">zoning, erosion control, drainage, and utilities. I also</text>
-<text class="l " style="animation-delay:20.98s" x="364.0" y="158.0">worked on my first cost estimate, preliminarily pricing</text>
-<g class="l" style="animation-delay:21.00s"><rect class="ph" x="12" y="68.0" width="330" height="190" rx="10"/><rect class="phl" x="60.4" y="148.0" width="233.2" height="30" rx="6"/><text class="sm" x="177.0" y="167.5" text-anchor="middle">visual: McCarthy Engineering</text></g>
-<text class="l " style="animation-delay:21.09s" x="364.0" y="182.0">parts of the Stone House Park parking lot in Wyomissing</text>
-<text class="l " style="animation-delay:21.20s" x="364.0" y="206.0">after the borough's $460,000 state grant (toward about</text>
-<text class="l " style="animation-delay:21.32s" x="364.0" y="230.0">$590,000) was approved.</text>
-<text class="l " style="animation-delay:21.48s" x="364.0" y="264.0"><tspan class="g b">&gt; </tspan>Delineated drainage areas in AutoCAD Civil 3D and</text>
-<text class="l " style="animation-delay:21.60s" x="31.3" y="288.0">modeled runoff in Hydraflow Hydrographs.</text>
-<text class="l " style="animation-delay:21.73s" x="12.0" y="317.0"><tspan class="g b">&gt; </tspan>Prepared and updated cost estimates, including revisions to get estimates ready</text>
-<text class="l " style="animation-delay:21.85s" x="31.3" y="341.0">for escrow.</text>
-<text class="l " style="animation-delay:21.99s" x="12.0" y="370.0"><tspan class="g b">&gt; </tspan>Logged over 85 hours of surveying: as-built, boundary, topographic, and</text>
-<text class="l " style="animation-delay:22.10s" x="31.3" y="394.0">stakeout.</text>
-<text class="l org" style="animation-delay:22.28s" x="12.0" y="431.0">Wake Forest University Football (ACC)</text>
-<text class="l mu" style="animation-delay:22.28s" x="908.0" y="431.0" text-anchor="end">Winston-Salem, NC</text>
-<text class="l v b" style="animation-delay:22.40s" x="12.0" y="457.0">Student Manager, then Defensive Student Assistant</text>
-<text class="l mu" style="animation-delay:22.40s" x="908.0" y="457.0" text-anchor="end">August 2023 to January 2026</text>
-<text class="l " style="animation-delay:22.56s" x="12.0" y="491.0">I spent my first three years at Wake Forest on the</text>
-<text class="l " style="animation-delay:22.68s" x="12.0" y="515.0">football staff, starting as a student manager (2023 to</text>
-<text class="l " style="animation-delay:22.79s" x="12.0" y="539.0">2024) and finishing as a defensive student assistant</text>
-<text class="l " style="animation-delay:22.90s" x="12.0" y="563.0">(2025) with the responsibilities of a graduate assistant</text>
-<g class="l" style="animation-delay:22.93s"><rect class="ph" x="578" y="473.0" width="330" height="190" rx="10"/><rect class="phl" x="626.4" y="553.0" width="233.2" height="30" rx="6"/><text class="sm" x="743.0" y="572.5" text-anchor="middle">visual: Wake Forest Football</text></g>
-<text class="l " style="animation-delay:23.02s" x="12.0" y="587.0">on a Division I athletics schedule.</text>
-<text class="l " style="animation-delay:23.18s" x="12.0" y="621.0"><tspan class="g b">&gt; </tspan>I had the responsibility of signaling the defensive</text>
-<text class="l " style="animation-delay:23.30s" x="31.3" y="645.0">play calls from the sideline to on-field players in</text>
-<text class="l " style="animation-delay:23.41s" x="31.3" y="669.0">every game and practice of the 2025 season.</text>
-<text class="l " style="animation-delay:23.55s" x="12.0" y="698.0"><tspan class="g b">&gt; </tspan>I was responsible for scouting each opponent on film to find their running</text>
-<text class="l " style="animation-delay:23.66s" x="31.3" y="722.0">backs' tendencies in the opposing red zone and then presented those findings to</text>
-<text class="l " style="animation-delay:23.78s" x="31.3" y="746.0">the linebackers every Thursday morning as we approached the game.</text>
-<text class="l " style="animation-delay:23.91s" x="12.0" y="775.0"><tspan class="g b">&gt; </tspan>Following practice, I tracked and distributed film to defensive groups while</text>
-<text class="l " style="animation-delay:24.03s" x="31.3" y="799.0">also getting the chance to contribute in weekly game planning meetings with the</text>
-<text class="l " style="animation-delay:24.14s" x="31.3" y="823.0">defensive staff.</text>
+<text class="l org" style="animation-delay:18.08s" x="12.0" y="26.0">McCarthy Engineering Associates, Inc.</text>
+<text class="l mu" style="animation-delay:18.08s" x="908.0" y="26.0" text-anchor="end">Reading, PA</text>
+<text class="l v b" style="animation-delay:18.20s" x="12.0" y="52.0">Civil Engineering Intern</text>
+<text class="l mu" style="animation-delay:18.20s" x="908.0" y="52.0" text-anchor="end">May 2024 to August 2024</text>
+<text class="l " style="animation-delay:18.36s" x="364.0" y="86.0">I had the chance to check stormwater management plans,</text>
+<text class="l " style="animation-delay:18.48s" x="364.0" y="110.0">BMPs, and land development plans against local codes for</text>
+<text class="l " style="animation-delay:18.59s" x="364.0" y="134.0">zoning, erosion control, drainage, and utilities. I also</text>
+<text class="l " style="animation-delay:18.70s" x="364.0" y="158.0">worked on my first cost estimate, preliminarily pricing</text>
+<g class="l" style="animation-delay:18.73s"><rect class="ph" x="12" y="68.0" width="330" height="190" rx="10"/><rect class="phl" x="60.4" y="148.0" width="233.2" height="30" rx="6"/><text class="sm" x="177.0" y="167.5" text-anchor="middle">visual: McCarthy Engineering</text></g>
+<text class="l " style="animation-delay:18.82s" x="364.0" y="182.0">parts of the Stone House Park parking lot in Wyomissing</text>
+<text class="l " style="animation-delay:18.93s" x="364.0" y="206.0">after the borough's $460,000 state grant (toward about</text>
+<text class="l " style="animation-delay:19.05s" x="364.0" y="230.0">$590,000) was approved.</text>
+<text class="l " style="animation-delay:19.21s" x="364.0" y="264.0"><tspan class="g b">&gt; </tspan>Delineated drainage areas in AutoCAD Civil 3D and</text>
+<text class="l " style="animation-delay:19.32s" x="31.3" y="288.0">modeled runoff in Hydraflow Hydrographs.</text>
+<text class="l " style="animation-delay:19.46s" x="12.0" y="317.0"><tspan class="g b">&gt; </tspan>Prepared and updated cost estimates, including revisions to get estimates ready</text>
+<text class="l " style="animation-delay:19.58s" x="31.3" y="341.0">for escrow.</text>
+<text class="l " style="animation-delay:19.71s" x="12.0" y="370.0"><tspan class="g b">&gt; </tspan>Logged over 85 hours of surveying: as-built, boundary, topographic, and</text>
+<text class="l " style="animation-delay:19.83s" x="31.3" y="394.0">stakeout.</text>
+<text class="l org" style="animation-delay:20.00s" x="12.0" y="431.0">Wake Forest University Football (ACC)</text>
+<text class="l mu" style="animation-delay:20.00s" x="908.0" y="431.0" text-anchor="end">Winston-Salem, NC</text>
+<text class="l v b" style="animation-delay:20.13s" x="12.0" y="457.0">Student Manager, then Defensive Student Assistant</text>
+<text class="l mu" style="animation-delay:20.13s" x="908.0" y="457.0" text-anchor="end">August 2023 to January 2026</text>
+<text class="l " style="animation-delay:20.29s" x="12.0" y="491.0">I spent my first three years at Wake Forest on the</text>
+<text class="l " style="animation-delay:20.40s" x="12.0" y="515.0">football staff, starting as a student manager (2023 to</text>
+<text class="l " style="animation-delay:20.52s" x="12.0" y="539.0">2024) and finishing as a defensive student assistant</text>
+<text class="l " style="animation-delay:20.63s" x="12.0" y="563.0">(2025) with the responsibilities of a graduate assistant</text>
+<g class="l" style="animation-delay:20.66s"><rect class="ph" x="578" y="473.0" width="330" height="190" rx="10"/><rect class="phl" x="626.4" y="553.0" width="233.2" height="30" rx="6"/><text class="sm" x="743.0" y="572.5" text-anchor="middle">visual: Wake Forest Football</text></g>
+<text class="l " style="animation-delay:20.75s" x="12.0" y="587.0">on a Division I athletics schedule.</text>
+<text class="l " style="animation-delay:20.91s" x="12.0" y="621.0"><tspan class="g b">&gt; </tspan>I had the responsibility of signaling the defensive</text>
+<text class="l " style="animation-delay:21.02s" x="31.3" y="645.0">play calls from the sideline to on-field players in</text>
+<text class="l " style="animation-delay:21.14s" x="31.3" y="669.0">every game and practice of the 2025 season.</text>
+<text class="l " style="animation-delay:21.28s" x="12.0" y="698.0"><tspan class="g b">&gt; </tspan>I was responsible for scouting each opponent on film to find their running</text>
+<text class="l " style="animation-delay:21.39s" x="31.3" y="722.0">backs' tendencies in the opposing red zone and then presented those findings to</text>
+<text class="l " style="animation-delay:21.50s" x="31.3" y="746.0">the linebackers every Thursday morning as we approached the game.</text>
+<text class="l " style="animation-delay:21.64s" x="12.0" y="775.0"><tspan class="g b">&gt; </tspan>Following practice, I tracked and distributed film to defensive groups while</text>
+<text class="l " style="animation-delay:21.76s" x="31.3" y="799.0">also getting the chance to contribute in weekly game planning meetings with the</text>
+<text class="l " style="animation-delay:21.87s" x="31.3" y="823.0">defensive staff.</text>
 <rect class="scan" x="0" y="0" width="920" height="2" rx="1"/>
 </svg>
