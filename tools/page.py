@@ -20,8 +20,8 @@ def wrap(s, n): return textwrap.wrap(s, n, break_on_hyphens=False)
 def truss(t, x, y, w):
     random.seed(7)
     TW, TH = 460, 270; h = w * TH / TW
-    N = {0:(70,185),1:(230,185),2:(390,185),3:(70,85),4:(230,85),5:(390,85)}
-    M = [(0,1),(1,2),(3,4),(4,5),(0,3),(1,4),(2,5),(0,4),(4,2)]
+    N = {0:(62,188),1:(230,188),2:(398,188),3:(62,78),4:(230,78),5:(398,78)}   # test truss of the report, Fig. 8
+    M = [(0,2),(3,5),(0,3),(1,4),(2,5),(0,4),(3,1),(1,5),(4,2)]   # 2 full chords, 3 verticals, 4 diagonals
     HUES = ["#e5534b","#3fb950","#58a6ff","#d29922","#bc8cff","#39c5cf","#f778ba","#f0883e","#7ee787"]
     GOLD, GRAY, T = t["gold"], t["mut"], 14
     css = [f'''.tx{{animation-duration:{T}s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}}
@@ -73,6 +73,8 @@ IMGS = {
  "logo": ("/Users/benzechman/Desktop/arco-murray.jpg", "white", "ink", False),
  "seal": ("/Users/benzechman/Projects/benzechman-profile-tools/sources/wfu_seal_gold.png", "alpha", "ink", False),
  "render": ("/Users/benzechman/Desktop/260728-ALLIANCE-PLAINFIELD-RENDER-scaled copy.jpg", "all", "photo", False),
+ "mcc": ("/Users/benzechman/Projects/benzechman-profile-tools/sources/mccarthy/mccarthy_logo_local_2550.jpg", "white", "ink", False),
+ "swale": ("/Users/benzechman/Projects/benzechman-profile-tools/sources/mcpherson/02_Bioswale_Detail.png", "white", "photo", False),
 }
 RAMP = " .,:;i1tfLCG08@"
 class Art: pass
@@ -147,13 +149,22 @@ def lim(A, side, y, x_default, n_default):
         return x_default, max(18, min(n_default, int((xl - x_default) / CW)))
     xr = max(e[1] for e in A.ext if e) + 22
     return xr, max(18, min(n_default, int((W - X0 - xr) / CW)))
-def flow(sec, A, side, items, n_full=FULL):
+def limm(arts, y, n_default):
+    """(x, nchars) for a text line with baseline y between several pictures: [(Art, side), ...]."""
+    lo, hi = y - 22, y + 10; xl, xr = X0, W - X0
+    for A, side in arts:
+        xs = [e for r, e in enumerate(A.ext) if e and A.top + r*A.ch < hi and A.top + (r+1)*A.ch > lo]
+        if not xs: continue
+        if side == "L": xl = max(xl, max(e[1] for e in xs) + 22)
+        else: xr = min(xr, min(e[0] for e in xs) - 20)
+    return xl, max(18, min(n_default, int((xr - xl) / CW)))
+def flow(sec, A, side, items, n_full=FULL, multi=None):
     for kind, text in items:
         if kind == "gap": sec.y += text; continue
         words = text.split(); first = True
         ind = {"p": 0, "b": 2, "sub": 3, "mu": 0}[kind]
         while words:
-            x, n = lim(A, side, sec.y, X0, n_full)
+            x, n = limm(multi, sec.y, n_full) if multi else lim(A, side, sec.y, X0, n_full)
             n -= ind; line = []
             while words and len(" ".join(line + [words[0]])) <= n: line.append(words.pop(0))
             if not line: line.append(words.pop(0))
@@ -168,7 +179,7 @@ def flow(sec, A, side, items, n_full=FULL):
                 else: sec.t(x + 3*CW, ln, "b")
             first = False; sec.y += LH
         sec.y += {"p": 10, "b": 5, "sub": 2, "mu": 6}[kind]
-    sec.y = max(sec.y, A.bottom + 26)
+    if not multi: sec.y = max(sec.y, A.bottom + 26)
 
 import io, base64
 from PIL import ImageEnhance, ImageDraw
@@ -220,10 +231,410 @@ def place_pix(sec, A, x, top, grow=1.6):
     n = getattr(sec, "npix", 0); sec.npix = n + 1
     sec.add(top + 4, f'<image class="px" @P@ x="{x:.1f}" y="{top:.1f}" width="{A.w}" height="{A.h}" href="{png_uri(A.img)}"/>'.replace("@P@", f'@D@ data-g="{grow}" data-n="{A.rows_n}"'))
     A.bottom = top + A.h
+# ---------------- visual treatments beyond the grow-in pixel art
+# Every treatment is plain SVG plus CSS with embedded PNG data URIs. The finished picture is the
+# default state: transient frames default to opacity 0 and every entrance uses a backwards fill,
+# so with animations unsupported, stripped or reduced the final image is simply shown.
+from PIL import ImageOps, ImageFilter
+SRC = "/Users/benzechman/Projects/benzechman-profile-tools/sources/"
+def hexrgb(c): return tuple(int(c[i:i+2], 16) for i in (1, 3, 5))
+def tone(path, wpx, crop=None, con=1.0, gamma=1.0, sharp=120, cut=1, eq=0.0):
+    """Greyscale tone map of a photo at the dither grid, 0 (black) to 1 (white)."""
+    im = Image.open(path).convert("L")
+    if crop: im = im.crop(crop)
+    hpx = max(1, int(round(wpx * im.height / im.width)))
+    im = ImageOps.autocontrast(im, cutoff=cut).resize((wpx, hpx), Image.LANCZOS)
+    if eq: im = Image.blend(im, ImageOps.equalize(im), eq)
+    if sharp: im = im.filter(ImageFilter.UnsharpMask(radius=1, percent=sharp, threshold=0))
+    a = (np.asarray(im).astype(float) / 255) ** gamma
+    return ((a - 0.5) * con + 0.5).clip(0, 1)
+def density(tn, th, polarity="theme", fade=0.0):
+    """Share of ink per cell. Light pages draw the shadows; dark pages draw the lit parts
+    (polarity 'theme'), unless the subject is a silhouette that should stay solid ('same').
+    fade (share of the width) thins the ink toward the frame so the picture has no hard edge."""
+    d = 1 - tn if (th == "light" or polarity == "same") else tn
+    if fade:
+        H, Wd = d.shape; R = max(1.0, fade * Wd)
+        yy, xx = np.mgrid[0:H, 0:Wd]
+        e = np.minimum(np.minimum(xx + 0.5, Wd - 0.5 - xx), np.minimum(yy + 0.5, H - 0.5 - yy))
+        d = d * np.clip(e / R, 0, 1) ** 1.3
+    return d
+def fs_dither(d, field=None):
+    """Floyd-Steinberg, serpentine, one bit. field shifts the threshold (animated grain)."""
+    buf = d.astype(float).copy(); H, Wd = buf.shape; out = np.zeros((H, Wd), bool)
+    for y in range(H):
+        xs = range(Wd) if y % 2 == 0 else range(Wd - 1, -1, -1); st = 1 if y % 2 == 0 else -1
+        for x in xs:
+            old = buf[y, x]; new = old > 0.5 + (field[y, x] if field is not None else 0)
+            out[y, x] = new; err = old - (1.0 if new else 0.0)
+            for dx, dy, wt in ((st, 0, 7), (-st, 1, 3), (0, 1, 5), (st, 1, 1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < Wd and 0 <= ny < H: buf[ny, nx] += err * wt / 16
+    return out
+def _bayer(n):
+    m = np.array([[0]])
+    while m.shape[0] < n: m = np.block([[4*m, 4*m + 2], [4*m + 3, 4*m + 1]])
+    return (m + 0.5) / (n * n)
+BAYER = _bayer(8)
+def bayer_dither(d):
+    H, Wd = d.shape
+    return d > np.tile(BAYER, (H // 8 + 1, Wd // 8 + 1))[:H, :Wd]
+WAVES = [(12, 17, 1, 8, 0.0), (-14, 9, 1, 7, 1.7), (8, -21, 2, 5, 3.1), (19, 13, -1, 5, 5.0)]   # wavelength x, y, whole cycles per loop, amplitude in 1/255, phase
+def ripple(Wd, H, t):
+    yy, xx = np.mgrid[0:H, 0:Wd]; v = np.zeros((H, Wd))
+    for lx, ly, cyc, amp, ph in WAVES: v += amp * np.sin(2 * math.pi * (xx / lx + yy / ly - cyc * t) + ph)
+    return v / 255
+def mono_img(mask, color):
+    arr = np.zeros(mask.shape + (4,), np.uint8); arr[..., :3] = hexrgb(color); arr[..., 3] = mask * 255
+    return Image.fromarray(arr)
+def png_small(im):
+    """Smallest PNG for a sprite: a palette image when it has few colours."""
+    a = np.asarray(im.convert("RGBA")); cols = np.unique(a.reshape(-1, 4), axis=0)
+    if len(cols) > 255: return png_uri(im)
+    opaque = [tuple(c[:3]) for c in cols if c[3] > 0]
+    pal = [(0, 0, 0)] + sorted(set(opaque)); lut = {c: i for i, c in enumerate(pal)}
+    idx = np.zeros(a.shape[:2], np.uint8)
+    for c in pal[1:]: idx[(a[..., :3] == c).all(-1) & (a[..., 3] > 0)] = lut[c]
+    p = Image.frombytes("P", (a.shape[1], a.shape[0]), idx.tobytes()); p.putpalette([v for c in pal for v in c])
+    bits = 1 if len(pal) <= 2 else 2 if len(pal) <= 4 else 4 if len(pal) <= 16 else 8
+    b = io.BytesIO(); p.save(b, "PNG", optimize=True, bits=bits, transparency=0)
+    return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+FXN = [0]
+def fx_art(wpx, hpx, scale, img=None, mask=None, pad=0):
+    """Art record for a treatment. mask drives the text wrap; pad adds a caption band below."""
+    FXN[0] += 1
+    A = Art(); A.id = f"f{FXN[0]}"; A.img = img; A.scale = A.cw = A.ch = scale
+    A.gw, A.gh = wpx, hpx; A.w, A.ih = wpx * scale, hpx * scale; A.h = A.ih + pad
+    A.mask = np.ones((hpx, wpx), bool) if mask is None else mask
+    A.rows_n = hpx; A.css = ""; A.pad = pad; A.extra = lambda x, top: ""
+    return A
+def _im(uri, x, top, A, cls, style=""):
+    return f'<image class="pxi fx {cls}" style="{style}" x="{x:.1f}" y="{top:.1f}" width="{A.w}" height="{A.ih}" href="{uri}"/>'
+def place_fx(sec, A, x, top):
+    A.x, A.top = x, top; A.ext = []
+    for r in range(A.rows_n):
+        idx = np.where(A.mask[r])[0]
+        A.ext.append((x + idx[0]*A.scale, x + (idx[-1]+1)*A.scale) if len(idx) else None)
+    if getattr(A, "envelope", False):   # feathered pictures: wrap text around the whole box, not the ragged dither
+        e = [v for v in A.ext if v]; A.ext = [(min(v[0] for v in e), max(v[1] for v in e))] * len(A.ext)
+    if A.pad: A.ext += [(x, x + A.w)] * int(math.ceil(A.pad / A.scale))
+    sec.add(top + 4, A.frag(x, top) + A.extra(x, top))
+    sec.xcss = getattr(sec, "xcss", "") + A.css
+    A.bottom = top + A.h
+def fx_seq(A, frames, slot=0.24):
+    """Frame sequence entrance: each transient frame holds for one slot, then the final image stays."""
+    uris = [png_small(f) for f in frames]; fin = png_small(A.img); A.dur = len(frames) * slot
+    def frag(x, top):
+        o = [_im(u, x, top, A, "fo", f"animation-delay:@T+{i*slot:.2f}@;animation-duration:{slot}s") for i, u in enumerate(uris)]
+        o.append(_im(fin, x, top, A, "fz", f"animation-delay:@T+{len(uris)*slot:.2f}@;animation-duration:.04s"))
+        return "".join(o)
+    A.frag = frag; return A
+def fx_layers(A, layers, step=0.05, fade=0.12):
+    """Layer entrance: the picture is split into layers that switch on one after another (dissolve or plot)."""
+    uris = [png_small(l) for l in layers]; A.dur = len(layers) * step; A.step = step
+    A.frag = lambda x, top: "".join(_im(u, x, top, A, "fz", f"animation-delay:@T+{i*step:.2f}@;animation-duration:{fade}s") for i, u in enumerate(uris))
+    return A
+def fx_print(A, t, axis="y", dur=1.5, loop_img=None, loop_every=7.0):
+    """Raster entrance behind a gold head: rows printed top down (axis y) or columns wiped left to right (axis x).
+    loop_img, if given, is a gold copy shown through a narrow band that crosses the finished image again and again."""
+    n = A.gh if axis == "y" else A.gw; k = A.id; A.dur = dur
+    a0, a1 = ("inset(0 0 100% 0)", "inset(0 0 0 0)") if axis == "y" else ("inset(0 100% 0 0)", "inset(0 0 0 0)")
+    mv = f"translateY({A.ih}px)" if axis == "y" else f"translateX({A.w}px)"
+    A.css += (f'.{k}{{animation:{k} {dur}s steps({n}) both}}@keyframes {k}{{from{{clip-path:{a0}}}to{{clip-path:{a1}}}}}'
+              f'.{k}h{{fill:{t["gold"]};opacity:0;animation:{k}h {dur}s steps({n}) forwards}}@keyframes {k}h{{0%{{opacity:.9;transform:none}}99%{{opacity:.9}}100%{{opacity:0;transform:{mv}}}}}')
+    if loop_img is not None:
+        A.css += (f'.{k}s{{opacity:0;animation:{k}s {loop_every}s steps(44) infinite}}'
+                  f'@keyframes {k}s{{0%{{opacity:1;clip-path:inset(0 100% 0 -10%)}}24%{{opacity:1;clip-path:inset(0 -10% 0 100%)}}24.1%,100%{{opacity:0;clip-path:inset(0 -10% 0 100%)}}}}')
+    uri = png_small(A.img); luri = png_small(loop_img) if loop_img is not None else None
+    def frag(x, top):
+        head = (f'<rect class="fx {k}h" style="animation-delay:@T+0.00@" x="{x:.1f}" y="{top:.1f}" width="{A.w}" height="2"/>' if axis == "y"
+                else f'<rect class="fx {k}h" style="animation-delay:@T+0.00@" x="{x:.1f}" y="{top:.1f}" width="2" height="{A.ih}"/>')
+        o = _im(uri, x, top, A, k, "animation-delay:@T+0.00@") + head
+        if luri: o += _im(luri, x, top, A, k + "s", f"animation-delay:@T+{dur+1.0:.2f}@")
+        return o
+    A.frag = frag; return A
+def fx_grain(A, frames, loop=2.8):
+    """Animated grain: one-bit frames cut hard one after another on a loop. Frame 0 is the resting picture."""
+    k = A.id; n = len(frames); uris = [png_small(f) for f in frames]; A.dur = 0.9
+    A.css += (f'.{k}{{opacity:0;animation:{k} {loop}s steps(1,end) infinite}}.{k}a{{opacity:1}}@keyframes {k}{{0%{{opacity:1}}{100/n:.3f}%,100%{{opacity:0}}}}'
+              f'.{k}g{{animation:in .9s ease-out both}}')
+    def frag(x, top):
+        return (f'<g class="fx {k}g" style="animation-delay:@T+0.00@">'
+                + "".join(_im(u, x, top, A, k + (f" {k}a" if i == 0 else ""), f"animation-delay:{-loop*((n-i)%n)/n:.3f}s") for i, u in enumerate(uris)) + '</g>')
+    A.frag = frag; return A
+
+def coarse_frames(tn, th, color, levels, dither_fn, polarity="theme", fade=0.0):
+    """The same photo dithered on coarser grids, each scaled back up to the final grid."""
+    H, Wd = tn.shape; out = []
+    for f in levels:
+        h2, w2 = max(1, H // f), max(1, Wd // f)
+        small = np.asarray(Image.fromarray((tn * 255).astype(np.uint8)).resize((w2, h2), Image.BOX)).astype(float) / 255
+        m = dither_fn(density(small, th, polarity, fade))
+        out.append(mono_img(np.asarray(Image.fromarray(m).resize((Wd, H), Image.NEAREST)), color))
+    return out
+def coarse_color(img, levels):
+    out = []
+    for f in levels:
+        w2, h2 = max(1, img.width // f), max(1, img.height // f)
+        a = np.asarray(img.resize((w2, h2), Image.BOX)).copy(); a[..., 3] = (a[..., 3] > 110) * 255
+        out.append(Image.fromarray(a).resize(img.size, Image.NEAREST))
+    return out
+def sort_frames(mask, color, windows):
+    """Pixel sort: within each window of a column the ink falls to the bottom. Large windows first."""
+    H, Wd = mask.shape; out = []
+    for wn in windows:
+        m = np.zeros_like(mask)
+        for y0 in range(0, H, wn):
+            seg = mask[y0:y0 + wn]; cnt = seg.sum(0); hh = seg.shape[0]
+            m[y0:y0 + hh] = (np.arange(hh)[:, None] >= hh - cnt[None, :])
+        out.append(mono_img(m, color))
+    return out
+def split_random(img, k, seed=3):
+    """Dissolve: every pixel is dealt to one of k layers at random."""
+    a = np.asarray(img); rs = np.random.RandomState(seed); lay = rs.randint(0, k, a.shape[:2]); out = []
+    for i in range(k):
+        b = a.copy(); b[..., 3] = np.where(lay == i, a[..., 3], 0); out.append(Image.fromarray(b))
+    return out
+class Plot:
+    """Pixels recorded in the order they are drawn, so the drawing can be replayed dot by dot."""
+    def __init__(s, w, h): s.w, s.h, s.px = w, h, []
+    def p(s, x, y, c):
+        if 0 <= x < s.w and 0 <= y < s.h: s.px.append((int(x), int(y), c))
+    def line(s, x0, y0, x1, y1, c, th=1):
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) or 1
+        for i in range(n + 1):
+            x = round(x0 + (x1 - x0) * i / n); y = round(y0 + (y1 - y0) * i / n)
+            for a in range(th):
+                for b in range(th): s.p(x + a, y + b, c)
+    def rect(s, x0, y0, x1, y1, c):
+        for y in range(y1, y0 - 1, -1):
+            for x in range(x0, x1 + 1): s.p(x, y, c)
+    def image(s, upto=None):
+        im = Image.new("RGBA", (s.w, s.h), (0, 0, 0, 0))
+        for x, y, c in (s.px if upto is None else s.px[:upto]): im.putpixel((x, y), hexrgb(c) + (255,))
+        return im
+    def layers(s, k):
+        n = len(s.px); out = []
+        for i in range(k):
+            im = Image.new("RGBA", (s.w, s.h), (0, 0, 0, 0))
+            for x, y, c in s.px[n*i//k: n*(i+1)//k]: im.putpixel((x, y), hexrgb(c) + (255,))
+            out.append(im)
+        return out
+    def mask(s): return np.asarray(s.image())[..., 3] > 0
+def caption(A, labels, cls="sm"):
+    """Small captions under a drawing: (centre x in cells, text, delay in seconds)."""
+    A.extra = lambda x, top: "".join(f'<text class="l {cls}" style="animation-delay:@T+{d:.2f}@" x="{x + cx*A.scale:.1f}" y="{top + A.ih + 15:.1f}" text-anchor="middle">{E(txt)}</text>' for cx, txt, d in labels)
+
+def fx_pix(P):
+    """Wrap a make_pix result so a treatment can be applied to it."""
+    A = fx_art(P.img.width, P.img.height, P.scale, P.img, P.mask); return A
+def art_gateway(t, th):
+    # his own photo of the finished shell warehouse at TLP Gateway 65, as a one-bit dither with moving grain
+    tn = tone(SRC + "arco_closeout/own_gateway65_warehouse_interior_2026-06-02.jpg", 160, crop=(0, 250, 2400, 1700), gamma=0.95 if th == "light" else 1.2, eq=0.6, sharp=160)
+    d = density(tn, th, fade=0.12); H, Wd = d.shape; n = 8
+    frames = [mono_img(fs_dither(d, ripple(Wd, H, i / n)), t["ink"]) for i in range(n)]
+    return fx_grain(fx_art(Wd, H, 2, frames[0]), frames)
+def art_bollards(t, th):
+    # drawn, not photographed: three steel pipe bollards, one per procurement method named on the CV
+    P = Plot(110, 50); G, K, M = t["gold"], t["ink"], t["mut"]; gy = 34
+    for x in range(1, 109): P.p(x, gy, K)
+    for cx in (18, 55, 92):
+        for y in range(gy + 1, gy + 13):                       # footing below the slab, dotted
+            for x in range(cx - 9, cx + 9):
+                edge = x in (cx - 9, cx + 8) or y == gy + 12
+                if edge or ((x + y) % 4 == 0 and y % 2 == 0): P.p(x, y, M)
+        for y in range(gy + 9, 5, -1):                         # the pipe, bottom to top, with a dome cap
+            half = 4 if y > 8 else 3 if y > 6 else 2
+            for x in range(cx - half, cx + half):
+                if y < gy and x == cx - 2 and y > 9: continue  # highlight stripe
+                P.p(x, y, G if y < gy else M if (x + y) % 2 else G)
+    A = fx_art(110, 50, 3, P.image(), P.mask(), pad=22)
+    fx_layers(A, P.layers(48), step=0.04, fade=0.05)
+    caption(A, [(18, "in-house", 0.75), (55, "distributor", 1.35), (92, "turnkey", 1.95)])
+    return A
+def art_aci(t, th):
+    # drawn, not photographed: the three checks the tool returns, as bars in concrete
+    P = Plot(110, 64); G, K, M = t["gold"], t["ink"], t["mut"]
+    rows = []
+    for r in range(3):
+        y0 = r * 22; a, b = y0 + 6, y0 + 19
+        for y in range(a, b + 1):
+            for x in range(30, 109):
+                if y in (a, b) or x in (30, 108): P.p(x, y, M)
+                elif BAYER[y % 8, x % 8] < 0.11: P.p(x, y, M)
+        yb = y0 + 11
+        if r == 0:
+            P.rect(16, yb, 78, yb + 1, G); dim = (31, 78, yb + 5)
+        elif r == 1:
+            P.rect(16, yb - 1, 70, yb, G); P.rect(46, yb + 2, 107, yb + 3, G); dim = (46, 70, yb + 6)
+        else:
+            P.rect(16, yb, 84, yb + 1, G); P.rect(83, yb, 84, yb + 6, G); dim = (31, 84, yb - 3)
+        x0, x1, yd = dim
+        for x in range(x0, x1 + 1): P.p(x, yd, K)
+        for dy in (-1, 0, 1): P.p(x0, yd + dy, K); P.p(x1, yd + dy, K)
+        rows.append(y0)
+    A = fx_art(110, 64, 3, P.image(), P.mask())
+    fx_print(A, t, "y", dur=1.6)
+    labs = ["development length", "lap splice", "hook embedment"]
+    A.extra = lambda x, top: "".join(f'<text class="l sm" style="animation-delay:@T+{1.6*y0/64:.2f}@" x="{x + 31*3:.1f}" y="{top + y0*3 + 13:.1f}">{E(l)}</text>' for y0, l in zip(rows, labs))
+    return A
+def art_reservoir(t, th):
+    # his own site-visit photo of the Blenheim-Gilboa reservoir, ordered dither resolving coarse to fine
+    tn = tone(SRC + "nypa_site/own_blenheim_gilboa_reservoir_2025-06-25.jpeg", 160, crop=(120, 60, 1024, 640), gamma=0.9 if th == "light" else 1.2, eq=0.55, sharp=140)
+    A = fx_art(tn.shape[1], tn.shape[0], 2, mono_img(bayer_dither(density(tn, th, fade=0.12)), t["val"]))
+    return fx_seq(A, coarse_frames(tn, th, t["val"], (8, 4, 2), bayer_dither, fade=0.12), slot=0.3)
+def art_dam(t, th):
+    # his own site-visit photo at Massena, wiped in left to right, then crossed by a gold scan band
+    tn = tone(SRC + "nypa_site/own_massena_long_sault_dam_2025-06-27.jpg", 160, crop=(0, 520, 2400, 1800), gamma=0.95 if th == "light" else 1.2, eq=0.55, sharp=160)
+    m = fs_dither(density(tn, th, fade=0.12))
+    A = fx_art(tn.shape[1], tn.shape[0], 2, mono_img(m, t["ink"]))
+    return fx_print(A, t, "x", dur=1.4, loop_img=mono_img(m, t["gold"]))
+def art_deacon(t, th):
+    # the Demon Deacon statue as a gold silhouette (sky keyed out); the columns start sorted and fall into place
+    a = np.asarray(Image.open(SRC + "football/wfu_demon_deacon_statue_desktop_deacon.jpg").convert("RGB").crop((560, 40, 1460, 1030))).astype(float)
+    lum = a.mean(-1) / 255; sky = (a[..., 2] > a[..., 0] + 22) | (lum > 0.5)
+    fg = (~sky).astype(float) * np.clip((0.42 - lum) / 0.2, 0, 1)
+    wpx = 100; hpx = int(round(wpx * a.shape[0] / a.shape[1]))
+    cov = np.asarray(Image.fromarray((fg * 255).astype(np.uint8)).resize((wpx, hpx), Image.BOX)).astype(float) / 255
+    H = hpx; foot = np.clip((H - 1 - np.arange(H)) / (H * 0.16), 0, 1)[:, None]
+    m = (cov * foot) > (bayer_at(H, wpx) * 0.85 + 0.08)
+    A = fx_art(wpx, H, 3, mono_img(m, t["gold"]), m)
+    return fx_seq(A, sort_frames(m, t["gold"], (H, H // 2 + 1, H // 4 + 1, H // 8 + 1, 6)), slot=0.26)
+def art_truss(t, th):
+    # redrawn from his RISA-3D truss model (EGR 332 HW 1): same panels, diagonals, supports and loaded joints
+    P = Plot(110, 46); G, K = t["gold"], t["ink"]; yb, yt = 31, 9
+    X = [6 + i * 16 for i in range(7)]
+    P.line(X[0], yb, X[6], yb, K)
+    for i in range(7):
+        P.line(X[i], yb, X[i], yt, K)
+        if i < 6: P.line(*((X[i], yt, X[i+1], yb) if i % 2 == 0 else (X[i], yb, X[i+1], yt)), K)
+    P.line(X[0], yt, X[6], yt, K)
+    for i in range(7):
+        for y in (yb, yt): P.rect(X[i] - 1, y - 1, X[i] + 1, y + 1, K)
+    for x in (X[0], X[6]):                                     # supports
+        for j in range(1, 5): P.line(x - j, yb + 1 + j, x + j, yb + 1 + j, t["mut"])
+        P.line(x - 6, yb + 7, x + 6, yb + 7, t["mut"])
+    for i in (1, 3, 5):                                        # loaded joints
+        P.line(X[i] + 3, yt + 4, X[i] + 3, yb - 4, G, 2)
+        for j in range(4): P.line(X[i] + 4 - j, yb - 3 - j, X[i] + 4 + j, yb - 3 - j, G)
+    A = fx_art(110, 46, 3, P.image(), P.mask())
+    return fx_layers(A, P.layers(46), step=0.045, fade=0.05)
+
+# ---------------- blending: no hard rectangle, dithered fall-off to transparent, softer contrast
+from scipy import ndimage as NDI
+def bayer_at(H, Wd): return np.tile(BAYER, (H // 8 + 1, Wd // 8 + 1))[:H, :Wd]
+def edge_ramp(mask, R):
+    """0 at the outline of the mask (the frame counts as outline), rising to 1 at R cells inside."""
+    d = NDI.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
+    return np.clip((d - 0.5) / R, 0, 1)
+def feather(mask, R, extra=None):
+    """Keep a cell where the ramp beats the Bayer threshold: an ordered-dither fade at every edge."""
+    p = edge_ramp(mask, R)
+    if extra is not None: p = p * extra
+    return mask & (p > bayer_at(*mask.shape) * 0.985)
+def soften(rgb, t, k=0.14, con=0.88):
+    """Pull colours toward the page: lower contrast, then mix a little of the page colour in."""
+    m = rgb.mean(axis=(0, 1), keepdims=True)
+    rgb = m + (rgb - m) * con
+    return (rgb * (1 - k) + np.array(hexrgb(t["bg"]), float) * k).clip(0, 255)
+def down(rgb, fg, wpx, hpx=None):
+    """Coverage-weighted average colour of the foreground per cell, and the coverage."""
+    H, Wd = fg.shape; hpx = hpx or max(1, int(round(wpx * H / Wd)))
+    cov = np.asarray(Image.fromarray((fg * 255).astype(np.uint8)).resize((wpx, hpx), Image.BOX)).astype(float) / 255
+    pre = np.asarray(Image.fromarray((rgb * fg[..., None]).astype(np.uint8)).resize((wpx, hpx), Image.BOX)).astype(float)
+    return (pre / np.maximum(cov, 1e-3)[..., None]).clip(0, 255), cov
+def quant(rgb, mask, colors):
+    q = np.asarray(Image.fromarray(rgb.astype(np.uint8)).quantize(colors=colors, method=Image.MEDIANCUT, dither=Image.NONE).convert("RGB"))
+    arr = np.zeros(mask.shape + (4,), np.uint8); arr[..., :3] = q; arr[..., 3] = mask * 255
+    return Image.fromarray(arr)
+def bbox_crop(rgb, fg):
+    ys, xs = np.where(fg); return rgb[ys.min():ys.max()+1, xs.min():xs.max()+1], fg[ys.min():ys.max()+1, xs.min():xs.max()+1]
+def pix_art(img, mask, scale):
+    A = Art(); A.img = img; A.scale = A.cw = A.ch = scale; A.mask = mask
+    A.w, A.h = img.width * scale, img.height * scale; A.rows_n = img.height
+    return A
+def art_tower(t, th, wpx=92, scale=2):
+    # true-colour point cloud from his research website: white keyed out, steel greys, shading and the "64" kept
+    a = np.asarray(Image.open(SRC + "research_extra/tower_true_colour.webp").convert("RGBA")).astype(float)
+    rgb, al = a[..., :3], a[..., 3] / 255
+    fg = (al > 0.25) & (np.linalg.norm(255 - rgb, axis=-1) > 10)
+    rgb, fg = bbox_crop(rgb, fg)
+    small, cov = down(rgb, fg, wpx)
+    lum = small.mean(-1, keepdims=True)
+    if th == "light":     # pale steel would vanish on white: stretch the greys down, keep their order
+        small = 20 + 190 * (small / 255) ** 1.6
+    else:                 # dark shading would vanish on near-black: lift the floor
+        small = 62 + small * 0.76
+    small = soften(small, t, k=0.06, con=1.0)
+    H = cov.shape[0]; foot = np.clip((H - 1 - np.arange(H)) / (H * 0.07), 0, 1)[:, None]   # the ground pad fades out
+    mask = (cov * 1.9 * foot) > (bayer_at(*cov.shape) * 0.9 + 0.08)
+    return pix_art(quant(small, mask, 14), mask, scale)
+def art_highway(t, th, wpx=112, scale=3):
+    # the overpass scan from his research website: black scan holes become transparent, edges dither away
+    a = np.asarray(Image.open(SRC + "research_extra/highway_overpass_scan.webp").convert("RGB").crop((0, 90, 2000, 960))).astype(float)
+    fg = a.max(-1) > 34
+    small, cov = down(a, fg, wpx)
+    mask = NDI.binary_opening(cov > 0.5, np.ones((2, 2)))
+    body = NDI.binary_fill_holes(NDI.binary_closing(mask, iterations=3))   # the scan's outline, small holes ignored
+    body = NDI.binary_opening(body, iterations=2)
+    H, Wd = mask.shape; yy, xx = np.mgrid[0:H, 0:Wd]
+    r = np.hypot((xx - Wd / 2 + 0.5) / (Wd / 2), (yy - H / 2 + 0.5) / (H / 2))
+    p = edge_ramp(body, 7) * np.clip((1.12 - r) / 0.42, 0, 1)                # soft oval, dithered to nothing
+    p = p * np.clip(edge_ramp(mask, 1.5) + 0.45, 0, 1)                       # scan holes get a short fringe
+    mask = mask & body & (p > bayer_at(*mask.shape) * 0.985)
+    small = soften(small, t, k=0.10 if th == "light" else 0.16, con=0.9)
+    img = quant(small, mask, 40)
+    A = fx_art(img.width, img.height, scale, img, mask); A.envelope = True
+    return fx_layers(A, split_random(img, 14, seed=11), step=0.07, fade=0.18)
+def art_render(t, th, wpx=150, scale=3):
+    # the Alliance Plainfield rendering with the sky keyed out and every outer edge dithered away
+    a = np.asarray(Image.open(IMGS["render"][0]).convert("RGB")).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    sky = (b > r + 18) & (b > 150)
+    lab, n = NDI.label(sky); top = set(np.unique(lab[:3])) - {0}
+    sky = np.isin(lab, list(top))
+    fg = ~NDI.binary_dilation(sky, iterations=2)
+    small, cov = down(a, fg, wpx)
+    m = cov > 0.55
+    lab, n = NDI.label(m); sz = NDI.sum(m, lab, range(1, n + 1))
+    m = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 60])            # drop stray cloud specks
+    H, Wd = m.shape; yy, xx = np.mgrid[0:H, 0:Wd]
+    ramp = np.clip((H - 1 - yy) / (0.2 * H), 0, 1) * np.clip(np.minimum(xx, Wd - 1 - xx) / (0.14 * Wd), 0, 1)
+    mask = feather(m, 4, ramp)
+    small = soften(small * (1.0 if th == "light" else 0.9), t, k=0.12, con=0.9)
+    img = quant(small, mask, 24)
+    A = fx_art(img.width, img.height, scale, img, mask); A.envelope = True
+    return fx_seq(A, coarse_color(img, (16, 8, 4, 2)), slot=0.22)
+def art_logo(t, th, wpx=124, scale=2, crop=(0, 0, 325, 186)):
+    # the ARCO/Murray mark: anti-aliased edges become an ordered dither, colours pulled toward the page
+    a = np.asarray(Image.open(IMGS["logo"][0]).convert("RGB").crop(crop)).astype(float)
+    fg = np.linalg.norm(255 - a, axis=-1) > 30
+    a, fg = bbox_crop(a, fg)
+    small, cov = down(a, fg, wpx)
+    if th == "dark": small = small + (255 - small) * 0.5
+    small = soften(small, t, k=0.12, con=0.95)
+    mask = cov > (bayer_at(*cov.shape) * 0.7 + 0.15)
+    return pix_art(quant(small, mask, 6), mask, scale)
+def fade_mask(m, R):
+    """One-bit picture whose outer frame dithers away."""
+    return m & (edge_ramp(np.ones_like(m), R) > bayer_at(*m.shape) * 0.985)
+def art_reynolds(t, th, wpx=104, scale=3):
+    # his capstone team's Reynolds Railway badge, resolving from coarse blocks to the final pixels
+    a = np.asarray(Image.open(SRC + "reynolds/reynolds_railway_logo_transparent_844.png").convert("RGBA")).astype(float)
+    fg = a[..., 3] > 100; rgb = a[..., :3]
+    rgb, fg = bbox_crop(rgb, fg)
+    small, cov = down(rgb, fg, wpx)
+    if th == "dark": small = small + (255 - small) * 0.18
+    small = soften(small, t, k=0.06, con=1.0)
+    mask = cov > 0.5
+    img = quant(small, mask, 16)
+    A = fx_art(img.width, img.height, scale, img, mask)
+    return fx_seq(A, coarse_color(img, (13, 8, 4, 2)), slot=0.24)
+
 def stage_imgs(t):
     random.seed(7)
-    N = {0:(70,185),1:(230,185),2:(390,185),3:(70,85),4:(230,85),5:(390,85)}
-    M = [(0,1),(1,2),(3,4),(4,5),(0,3),(1,4),(2,5),(0,4),(4,2)]
+    N = {0:(62,188),1:(230,188),2:(398,188),3:(62,78),4:(230,78),5:(398,78)}   # test truss of the report, Fig. 8
+    M = [(0,2),(3,5),(0,3),(1,4),(2,5),(0,4),(3,1),(1,5),(4,2)]   # 2 full chords, 3 verticals, 4 diagonals
     HUES = ["#e5534b","#3fb950","#58a6ff","#d29922","#bc8cff","#39c5cf","#f778ba","#f0883e","#7ee787"]
     k = 74 / 460.0; cv = lambda x, y: (int(round(x*k)), int(round((y-40)*k)))
     sd = []
@@ -255,8 +666,8 @@ def stage_imgs(t):
 
 def strip(sec, t):
     random.seed(7)
-    N = {0:(70,185),1:(230,185),2:(390,185),3:(70,85),4:(230,85),5:(390,85)}
-    M = [(0,1),(1,2),(3,4),(4,5),(0,3),(1,4),(2,5),(0,4),(4,2)]
+    N = {0:(62,188),1:(230,188),2:(398,188),3:(62,78),4:(230,78),5:(398,78)}   # test truss of the report, Fig. 8
+    M = [(0,2),(3,5),(0,3),(1,4),(2,5),(0,4),(3,1),(1,5),(4,2)]   # 2 full chords, 3 verticals, 4 diagonals
     HUES = ["#e5534b","#3fb950","#58a6ff","#d29922","#bc8cff","#39c5cf","#f778ba","#f0883e","#7ee787"]
     sd = []
     for i,(a,b) in enumerate(M):
@@ -392,7 +803,7 @@ def block(sec, side, art, items, n_full=FULL, dy=-18):
     """art: an Art from make_pix, or a string label for a placeholder. Text in items flows around it."""
     A = make_ph(art) if isinstance(art, str) else art
     x = X0 if side == "L" else W - X0 - A.w - (0 if isinstance(art, str) else 4)
-    (place_ph if isinstance(art, str) else place_pix)(sec, A, x, sec.y + dy)
+    (place_ph if isinstance(art, str) else place_fx if hasattr(A, "frag") else place_pix)(sec, A, x, sec.y + dy)
     flow(sec, A, side, items, n_full)
 def md_items(sec, items):
     for kind, text in items:
@@ -401,7 +812,7 @@ def md_items(sec, items):
         if kind != "b": sec.md.append("")
 
 def content(t, th):
-    S = []
+    S = []; FXN[0] = 0
     def new(name, alt, href=None):
         s = Sec(name, alt, href); s.md = []; S.append(s); return s
     def org(s, name, where, role, dates):
@@ -427,7 +838,7 @@ def content(t, th):
     tiles(s, t, th)
 
     # ---------------- research
-    s = new("02_research", "Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, August 2025 to present. Five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with a water tower scan. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement", "https://github.com/benzechman/uav-photogrammetry-structural-measurement")
+    s = new("02_research", "Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, August 2025 to present. Five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with point cloud scans of a water tower and a highway overpass. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement", "https://github.com/benzechman/uav-photogrammetry-structural-measurement")
     s.label("RESEARCH EXPERIENCE"); s.md += ["## Research Experience", ""]
     org(s, "Clayton Lab, Wake Forest University Department of Engineering", "Winston-Salem, NC", "Undergraduate Researcher", "August 2025 to Present")
     strip(s, t)
@@ -435,25 +846,31 @@ def content(t, th):
     RES_FULL = [("p", "I have had the chance to research under Dr. Clayton, Chair of Wake Forest's Department of Engineering, and develop a UAV-based structural measurement pipeline that turns drone photogrammetry into usable engineering measurements. The inspiration is a low-cost alternative to LiDAR inspection: I priced the camera system item by item against three tiers of UAV LiDAR, and an entry-level LiDAR drone system costs about 7.6 times the likely camera kit. The capturing process my research examines uses for each structure only a DJI Mini 4 Pro and a handheld Sony a7 III, and then the processing software Pix4Dmatic to generate the point cloud utilized."), ("p", "The pipeline, built entirely in MATLAB, cleans the raw point cloud and automatically separates individual structural members by geometry, surface patching, and spatial density. I researched the point-cloud methods behind each stage and wrote the pipeline as five scripts in base MATLAB with no toolboxes, coding the noise filtering, surface segmentation, and geometric primitive fitting myself and using AI coding agents to help build, audit, and batch-run the code. It measures each member's shape, orientation, and cross section, then scores the results against reference measurements in an automated pass/fail report."), ("p", 'When looking to test it, I constructed a synthetic system that generates progressively degraded models of a pedestrian bridge with known dimensions and traces each measurement failure back to the stage that caused it. I am now constructing a report as well as looking to verify the scripts on further field examples.'), ("p", 'The point cloud runs through five scripts in base MATLAB. S1 cleans out noise and stray points, S2 separates the structure from the ground, S3 splits it into flat surface patches, S4 joins the patches into members and measures each one, and S5 checks every member against the known truss.'), ("b", 'I verified the system on five synthetic point clouds of one truss with known member sizes and rising noise and clutter; on four of five it matched nine of nine members with a median length error under 0.7%.'), ("b", 'I am now in the process of constructing a report that we are looking to move to publication by the conclusion of my time at WFU.')]
     md_items(s, RES_FULL); s.md += ["", "Code, method and results: [github.com/benzechman/uav-photogrammetry-structural-measurement](https://github.com/benzechman/uav-photogrammetry-structural-measurement)", ""]
     it = [("p", "I have had the chance to research under Dr. Clayton, Chair of Wake Forest's Department of Engineering, and develop a UAV-based structural measurement pipeline that turns drone photogrammetry into usable engineering measurements. The pipeline, built entirely in MATLAB, cleans the raw point cloud and automatically separates individual structural members by geometry, surface patching, and spatial density. It measures each member's shape, orientation, and cross section, then scores the results against reference measurements in an automated pass/fail report."),
+          ("p", "The capturing process my research examines uses for each structure only a DJI Mini 4 Pro and a handheld Sony a7 III, and then the processing software Pix4Dmatic to generate the point cloud utilized."),
           ("b", 'I verified the system on five synthetic point clouds of one truss with known member sizes and rising noise and clutter; on four of five it matched nine of nine members with a median length error under 0.7%.')]
-    A = make_pix("tower", 74, 3, th, colors=6, thr=0.30, sat=1.0, con=1.0, dark_mode="invert", gamma=0.45)
-    place_pix(s, A, W - X0 - A.w - 4, s.y - 22)
-    bot = A.bottom; A.bottom = -1e9; flow(s, A, "R", it, 80); A.bottom = bot   # s.y is now the end of the text, not of the tower
-    s.y = max(s.y + 30, bot - 62)
-    repo_pointer(s, t, X0, W - 2*X0 - A.w - 40, "FULL METHOD, CODE AND RESULTS", 'github.com/benzechman/uav-photogrammetry-structural-measurement')
-    s.y = max(s.y, A.bottom) + 18
+    TW_ = art_tower(t, th)
+    place_pix(s, TW_, W - X0 - TW_.w - 4, s.y - 22)
+    flow(s, None, None, it[:1], 80, multi=[(TW_, "R")])
+    HW = art_highway(t, th)
+    place_fx(s, HW, X0 - 6, s.y - 14)
+    flow(s, None, None, it[1:2], 80, multi=[(TW_, "R"), (HW, "L")])
+    s.y = max(s.y, HW.bottom + 18)          # the bullet starts clear of the highway, so it keeps its hanging indent
+    flow(s, None, None, it[2:], 80, multi=[(TW_, "R")])
+    s.y = max(s.y + 22, HW.bottom + 40)
+    repo_pointer(s, t, X0, W - 2*X0 - (TW_.w + 34 if TW_.bottom > s.y - 30 else 0), "FULL METHOD, CODE AND RESULTS", 'github.com/benzechman/uav-photogrammetry-structural-measurement')
+    s.y = max(s.y, TW_.bottom) + 18
 
     # ---------------- ARCO
-    s = new("03_arco", "Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Shown with the ARCO Murray logo and a rendering of the cross-dock warehouse.")
+    s = new("03_arco", "Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a dithered photo of the TLP Gateway 65 warehouse interior and a drawing of three steel pipe bollards.")
     s.label("PROFESSIONAL EXPERIENCE"); s.md += ["## Professional Experience", "", "### ARCO/Murray National Construction (Design-Build)", "", "**Project Management Intern, Industrial Team** | Chicago, IL | May 2026 to August 2026", ""]
-    A = make_pix("logo", 124, 2, th, crop=(0, 0, 325, 186), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten")
+    A = art_logo(t, th)
     place_pix(s, A, W - X0 - A.w - 4, s.y - 22)
     s.t(X0, "ARCO/Murray National Construction (Design-Build)", "org"); s.y += 26
     s.t(X0, "Project Management Intern, Industrial Team", "v b"); s.y += 24
     s.t(X0, "Chicago, IL  |  May 2026 to August 2026", "mu"); s.y += 34
     it = [("p", "I worked on three projects in one summer, from buyout to closeout: I bought out trades on a new cross-dock warehouse, closed out two finished logistics centers, and compared dewatering vendors for a third site. I also reconciled an executed change order for senior project managers and presented the intern capstone on switchgear procurement.")]
     flow(s, A, "R", it, 80); md_items(s, it)
-    fl(s, "L", make_pix("render", 150, 3, th, colors=24, sat=1.35), [
+    fl(s, "L", art_render(t, th), [
       ("sub", "Alliance Plainfield: Trade Buyout"), ("mu", "728k SF cross-dock warehouse, Plainfield, IL"),
       ("p", "The price of work our team had forecasted and gone to agreement with for this 41.5-acre project ended up climbing with an unexpected market shift and heavy backlog, which left the agreed GMP short of what the work was forecasting to cost. Alongside the project manager, I worked with subcontractors on value engineering alternatives to the bid packages we initially distributed, allowing us to bring alternative options to the development group for solution-based alternatives. I carried the buyout for seven different trades across the cross-dock, taking each one from its first bid package through leveling to an award recommendation, for $1.4M in total."),
       ("b", "Constructed bids in instructions and solicitation packages for 10 of the trades, and then conducted my own bid round by phoning subcontractors directly, establishing a bid timeline, while contacting 4 viable subcontractors per package."),
@@ -461,14 +878,14 @@ def content(t, th):
       ("b", "I then ran bid analysis calls with each subcontractor individually, working through each of the discrepancies on call and challenging quantities and unit prices against the competing bids while not revealing where they fell to keep a fair and even market for all."),
       ("b", "Presented my purchasing recommendation for each of the 7 trades to company leadership; my value engineering options recovered about $200k of the gap to the agreed GMP."),
       ])
-    fl(s, "R", "visual: TLP Gateway 65 closeout", [
+    fl(s, "R", art_gateway(t, th), [
       ("sub", "TLP Gateway 65: Closeout"), ("mu", "Two 210k SF logistics centers, Merrillville, IN"),
       ("p", "When I joined the TLP Gateway 65 team, the two logistics centers had finished construction and were approaching their substantial completion date, which left the closeout as the remaining work before owner turnover. Alongside the project manager, I had the opportunity to take on the punch list on my own, building it out across the shell warehouses and interior office buildouts and working with each subcontractor to close out their remaining items. I carried the project through to its substantial completion date."),
       ("b", "Built and distributed the pre-punch list for tenant improvement offices A and C, then closed every item on it ahead of the formal punch."),
       ("b", "Coordinated outstanding work to closure across 6+ subcontractors, including riprap at the outfalls, site protection, hydroseeding, topsoil, and slab cleaning and sealing."),
       ("b", "Organized as-built drawings and warranty documentation for all trades for owner turnover."),
       ])
-    fl(s, "L", "visual: bollard cost calculator", [
+    fl(s, "L", art_bollards(t, th), [
       ("sub", "Bollard Cost Calculator"), ("mu", "Lifecycle Cost Model"),
       ("p", "The project manager I interned under gave me a side assignment to complete throughout the summer as an individual goal for myself: finding the lowest-cost way to buy steel bollards. Alongside a fellow intern, I developed a parametric Excel lifecycle cost model that compares three procurement methods (in-house fabrication, a pipe distributor, and a turnkey subcontract) across six U.S. markets, identifying $5 to 20k in potential savings per project."),
       ("b", "Gathered quotes from pipe distributors and turnkey subcontractors across the six markets."),
@@ -481,15 +898,15 @@ def content(t, th):
     # ---------------- NYPA
     s = new("04_nypa", "Professional Experience: New York Power Authority (NYPA), Civil/Structural Engineering Developmental Intern, White Plains, NY, June 2025 to August 2025.")
     org(s, "New York Power Authority (NYPA)", "White Plains, NY", "Civil/Structural Engineering Developmental Intern", "June 2025 to August 2025")
-    fl(s, "R", "visual: ACI 318 calculation tool", [
+    fl(s, "R", art_aci(t, th), [
       ("sub", "ACI 318 Calculation Tool"),
       ("p", "I constructed an Excel calculation engine for ACI 318-14 sections 25.4 and 25.5. It allows engineers in the field to enter bar sizes and lengths that were common to NYPA's standards, and it returns development lengths, lap splices, and hook embedments with pass or fail outputs and an assumption log, enabling quick shop drawing checks. It cut a reinforcement check from hours to minutes."),
       ])
-    fl(s, "L", "visual: Mine Kill Boat Launch", [
+    fl(s, "L", art_reservoir(t, th), [
       ("sub", "Mine Kill Boat Launch Review"), ("mu", "Blenheim-Gilboa Hydroelectric Project"),
       ("p", "I reviewed structural shop drawings and IFC plans for a new boat ramp and slab-on-grade, helping verify reinforcement and site details against ACI 318 and NYSDOT standards. I also completed the concrete takeoffs for this project, including the main launch slab."),
       ])
-    fl(s, "R", "visual: site visits and inspection", [
+    fl(s, "R", art_dam(t, th), [
       ("sub", "Site Visits and Inspection"),
       ("p", "I had the chance to visit the Mine Kill Boat Launch, the Niagara Bridge project, and St. Lawrence in Massena over the summer, where I observed reinforcement placement and ADA curb ramp construction and took field measurements on site."),
       ("b", "I tagged defects in Inspector 5 drone data for the St. Lawrence-FDR Power Project eel ladder, then wrote repair narratives that contractors could execute, covering the saw-cut, rebar cleaning and passivation, bonding agent, repair mortar, curing, and QC checks."),
@@ -498,7 +915,8 @@ def content(t, th):
     # ---------------- McCarthy + football
     s = new("05_mccarthy_football", "Professional Experience: McCarthy Engineering Associates, Inc., Civil Engineering Intern, Reading, PA, May 2024 to August 2024. Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, August 2023 to January 2026.")
     org(s, "McCarthy Engineering Associates, Inc.", "Reading, PA", "Civil Engineering Intern", "May 2024 to August 2024")
-    fl(s, "L", "visual: McCarthy Engineering", [
+    M = fx_pix(make_pix("mcc", 110, 3, th, crop=(0, 0, 2550, 1017), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten"))
+    fl(s, "L", fx_layers(M, split_random(M.img, 12), step=0.09, fade=0.2), [
       ("p", "I had the chance to check stormwater management plans, BMPs, and land development plans against local codes for zoning, erosion control, drainage, and utilities. I also worked on my first cost estimate, preliminarily pricing parts of the Stone House Park parking lot in Wyomissing after the borough's $460,000 state grant (toward about $590,000) was approved."),
       ("b", "Delineated drainage areas in AutoCAD Civil 3D and modeled runoff in Hydraflow Hydrographs."),
       ("b", "Prepared and updated cost estimates, including revisions to get estimates ready for escrow."),
@@ -506,7 +924,7 @@ def content(t, th):
       ])
     s.y += 8
     org(s, "Wake Forest University Football (ACC)", "Winston-Salem, NC", "Student Manager, then Defensive Student Assistant", "August 2023 to January 2026")
-    fl(s, "R", "visual: Wake Forest Football", [
+    fl(s, "R", art_deacon(t, th), [
       ("p", "I spent my first three years at Wake Forest on the football staff, starting as a student manager (2023 to 2024) and finishing as a defensive student assistant (2025) with the responsibilities of a graduate assistant on a Division I athletics schedule."),
       ("b", "I had the responsibility of signaling the defensive play calls from the sideline to on-field players in every game and practice of the 2025 season."),
       ("b", "I was responsible for scouting each opponent on film to find their running backs' tendencies in the opposing red zone and then presented those findings to the linebackers every Thursday morning as we approached the game."),
@@ -516,20 +934,21 @@ def content(t, th):
     # ---------------- projects
     s = new("06_projects", "Academic Projects: Reynolds Railway Winston-Salem Streetcar Study, McPherson Road Stormwater and Corridor Redesign, Engineering Coursework and Presentations.", "https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G")
     s.label("ACADEMIC PROJECTS"); s.md += ["## Academic Projects", ""]
-    fl(s, "R", "visual: Reynolds Railway", [
+    fl(s, "R", art_reynolds(t, th), [
       ("sub", "Reynolds Railway: Winston-Salem Streetcar Study"), ("mu", "Senior capstone, team of four  |  Fall 2026"),
       ("p", "For my senior capstone, my team of four is studying the feasibility of a five-station electric streetcar network linking Wake Forest's campuses, the Innovation Quarter, and healthcare hubs, with the City of Winston-Salem's Department of Transportation as our primary stakeholder. The project answers a transit system that only 1.3% of residents currently use."),
       ("b", "Built the traffic workbook and analyzed six University Parkway segments (4,212 m) with NCDOT counts."),
       ("b", "Found the busiest block at V/C 0.69 today, 1.38 with a lane removed, and 0.71 with the 2045 streetcar, so it can share the road."),
       ("b", "Proposed a five-way intersection redesign; led outreach and the schedule."),
       ])
-    fl(s, "L", "visual: McPherson Road bioswale", [
+    B = fx_pix(make_pix("swale", 110, 3, th, crop=(85, 270, 1710, 940), colors=12, sat=1.15))
+    fl(s, "L", fx_layers(B, split_random(B.img, 14, seed=5), step=0.08, fade=0.2), [
       ("sub", "McPherson Road Stormwater and Corridor Redesign"), ("mu", "EGR 319 Environmental Engineering, team project  |  April 2026"),
       ("b", "Sampled three stormwater points: phosphorus at about 100 to 430 times and nitrate at about 8 to 23 times the limits used"),
       ("b", "Chose a one-way conversion from those results to cut emissions and free a lane for a sidewalk and a 4 to 5-ft bioswale that filters runoff"),
       ("b", "Co-prepared the plan overview and presented the problem statement, site walkthrough, and soil quality to our class"),
       ])
-    fl(s, "R", "visual: EGR 332 structures", [
+    fl(s, "R", art_truss(t, th), [
       ("sub", "Engineering Coursework and Presentations"), ("mu", "EGR 332 Structural Engineering  |  2025 to 2026"),
       ("b", "Built a four-sheet Excel calculator that sizes sawn lumber beams to NDS 2018 and ASCE 7-22 from 71 design values."),
       ("b", "Checked a 12 x 24 in reinforced concrete beam with three #9 bars: 256.2 kip-ft capacity over 220.0 kip-ft demand."),
@@ -575,16 +994,18 @@ def render(sec, t, off, truss_parts=None):
 .cur{{animation:blink 1.1s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}
 @media (prefers-reduced-motion:reduce){{.l,.scan,.cur,.px{{animation:none}}.scan{{opacity:0}}}}
 '''
-    css += getattr(sec, 'xcss', '') + '.art{font-weight:700}'
+    css += ('.fz{animation:in .12s linear both}.fo{opacity:0;animation:fo .24s steps(1,end) forwards}@keyframes fo{0%{opacity:1}100%{opacity:0}}'
+            + getattr(sec, 'xcss', '') + '.art{font-weight:700}@media (prefers-reduced-motion:reduce){.fx{animation:none!important}}')
     body = []
     els = list(sec.el)
     if getattr(sec, "pending", None):
         ix, top, ch = sec.pending
         tc, tb, th = truss(t, ix, top + max(0, (ch - IMG_W*270/460) / 2) - 6, IMG_W)
         css += tc; els.append((top + 60, f'<g class="l" @D@>{tb}</g>'))
+    import re as _re
     for y, frag in sorted(els, key=lambda e: e[0]):
+        frag = _re.sub(r'@T\+([\d.]+)@', lambda m: f'{T(off + y) + float(m.group(1)):.2f}s', frag)
         if 'class="px"' in frag:
-            import re as _re
             g = float(_re.search(r'data-g="([^"]+)"', frag).group(1)); n = int(_re.search(r'data-n="([^"]+)"', frag).group(1))
             frag = _re.sub(r' data-g="[^"]+" data-n="[^"]+"', '', frag)
             body.append(frag.replace("@D@", f'style="animation-delay:{T(off + y):.2f}s;animation-duration:{g}s;animation-timing-function:steps({n})"'))
