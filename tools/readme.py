@@ -1,9 +1,12 @@
 """Rebuild README.md from the files page.py writes (meta.json, cta.json, full.md in the current directory).
-usage: python3 tools/page.py <repo dir> && python3 tools/readme.py <repo dir>"""
-import sys, json
+usage: python tools/page.py <repo dir> && python tools/readme.py <repo dir>
+Source images come from PROFILE_SOURCES (default C:/Users/zechbd23/gh-profile/profile-tools/sources)."""
+import sys, os, json
 from xml.sax.saxutils import escape
 OUT = sys.argv[1]
-meta = json.load(open("meta.json")); ctas = json.load(open("cta.json")); full = open("full.md").read().rstrip()
+def read(path):
+    with open(path, encoding="utf-8") as fh: return fh.read()
+meta = json.loads(read("meta.json")); ctas = json.loads(read("cta.json")); full = read("full.md").rstrip()
 def pic(name, alt, size):
     return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="page/{name}_dark.svg">'
             f'<img alt="{escape(alt, {chr(34): "&quot;"})}" src="page/{name}_light.svg" {size}></picture>')
@@ -15,4 +18,4 @@ out += ['<p align="center">'] + [f'  <a href="{href}">{pic("cta_" + key, label, 
 for m in meta[1:]: out += [section(*m), ""]
 out += ['<p align="center">'] + [f'  <a href="{href}">{label}</a>' + (" |" if i < len(ctas) - 1 else "") for i, (key, label, href, w, h) in enumerate(ctas)] + ["</p>", ""]
 out += ["<details>", "<summary><b>Full written version, with links</b></summary>", "", full, "", "</details>", ""]
-open(f"{OUT}/README.md", "w").write("\n".join(out))
+with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n") as fh: fh.write("\n".join(out))

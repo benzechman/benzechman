@@ -66,21 +66,35 @@ def truss(t, x, y, w):
 
 import numpy as np, colorsys
 from PIL import Image
-CVB = "/Users/benzechman/Desktop/1.2 Job Hunt/Drafting Docs/CV Build"
+# Every source image resolves from one root: PROFILE_SOURCES, or the profile-tools workspace on this PC.
+# sources/manifest.md there records where each file came from.
+SOURCES = os.environ.get("PROFILE_SOURCES", "C:/Users/zechbd23/gh-profile/profile-tools/sources")
+def S(rel): return os.path.join(SOURCES, *rel.split("/"))
+def have(rel): return os.path.isfile(S(rel))
+def open_src(rel, crop=None, ref_w=None):
+    """Open a source image. ref_w is the width the crop was written for: a smaller copy of the same
+    photo gets the crop scaled to its own size, so the same part of the scene is used."""
+    im = Image.open(S(rel))
+    if crop and ref_w and im.width != ref_w:
+        f = im.width / ref_w; crop = tuple(int(round(c * f)) for c in crop)
+    return im.crop(crop) if crop else im
+def frozen(name, th, n=None):
+    """Fallback for a source that is not on this PC: the picture page.py made from it before, read back
+    from the committed SVG (sources/frozen, written by profile-tools/freeze.py). One image, or n frames."""
+    if n is None: return Image.open(S(f"frozen/{name}_{th}.png")).convert("RGBA")
+    return [Image.open(S(f"frozen/{name}_{th}_{i}.png")).convert("RGBA") for i in range(n)]
 IMGS = {
- "tower": (CVB + "/lifecycle_figure/src/tower_cut.png", "alpha", "ink", True),
- "foot": (CVB + "/photo_options/field_3_footbridge_cloud.png", "white", "photo", False),
- "logo": ("/Users/benzechman/Desktop/arco-murray.jpg", "white", "ink", False),
- "seal": ("/Users/benzechman/Projects/benzechman-profile-tools/sources/wfu_seal_gold.png", "alpha", "ink", False),
- "render": ("/Users/benzechman/Desktop/260728-ALLIANCE-PLAINFIELD-RENDER-scaled copy.jpg", "all", "photo", False),
- "mcc": ("/Users/benzechman/Projects/benzechman-profile-tools/sources/mccarthy/mccarthy_logo_local_2550.jpg", "white", "ink", False),
- "swale": ("/Users/benzechman/Projects/benzechman-profile-tools/sources/mcpherson/02_Bioswale_Detail.png", "white", "photo", False),
+ "logo": ("arco/arco-murray.jpg", "white", "ink", False),
+ "seal": ("wfu/wfu_seal_gold.png", "alpha", "ink", False),
+ "render": ("arco/alliance_plainfield_render.jpg", "all", "photo", False),
+ "mcc": ("mccarthy/mccarthy_logo_local_2550.jpg", "white", "ink", False),
+ "swale": ("mcpherson/02_Bioswale_Detail.png", "white", "photo", False),
 }
 RAMP = " .,:;i1tfLCG08@"
 class Art: pass
 def make_art(key, cols, cw, ch, th, crop=None):
     path, maskmode, dens, mono = IMGS[key]
-    im = Image.open(path).convert("RGBA")
+    im = open_src(path).convert("RGBA")
     if crop: im = im.crop(crop)
     a = np.asarray(im).astype(float); rgb = a[..., :3]; H, Wd = rgb.shape[:2]
     if maskmode == "alpha": fg = a[..., 3] > 60
@@ -187,7 +201,12 @@ def png_uri(im):
     b = io.BytesIO(); im.save(b, "PNG", optimize=True); return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
 def make_pix(key, wpx, scale, th, crop=None, colors=12, thr=0.35, dither=True, sat=1.25, con=1.15, dark_mode="keep", gamma=1.0):
     path, maskmode, dens, mono = IMGS[key]
-    im = Image.open(path).convert("RGBA")
+    if not have(path):   # source not on this PC: reuse the picture made from it before
+        img = frozen("pix_" + key, th); mask = np.asarray(img)[..., 3] > 0
+        A = Art(); A.img = img; A.scale = scale; A.cw = A.ch = scale
+        A.w, A.h = img.width * scale, img.height * scale; A.mask = mask; A.rows_n = img.height
+        return A
+    im = open_src(path).convert("RGBA")
     if crop: im = im.crop(crop)
     a = np.asarray(im).astype(float); rgb = a[..., :3]
     if maskmode == "alpha": fg = a[..., 3] > 60
@@ -215,7 +234,7 @@ def make_pix(key, wpx, scale, th, crop=None, colors=12, thr=0.35, dither=True, s
     return A
 def make_mono(key, wpx, scale, color, thr=0.4):
     """One-colour pixel art from the alpha channel of a mark (used for the seal, drawn in the theme gold)."""
-    al = np.asarray(Image.open(IMGS[key][0]).convert("RGBA"))[..., 3]
+    al = np.asarray(open_src(IMGS[key][0]).convert("RGBA"))[..., 3]
     hpx = max(1, int(round(wpx * al.shape[0] / al.shape[1])))
     cov = np.asarray(Image.fromarray(al).resize((wpx, hpx), Image.LANCZOS)).astype(float) / 255
     mask = cov >= thr
@@ -236,11 +255,10 @@ def place_pix(sec, A, x, top, grow=1.6):
 # default state: transient frames default to opacity 0 and every entrance uses a backwards fill,
 # so with animations unsupported, stripped or reduced the final image is simply shown.
 from PIL import ImageOps, ImageFilter
-SRC = "/Users/benzechman/Projects/benzechman-profile-tools/sources/"
 def hexrgb(c): return tuple(int(c[i:i+2], 16) for i in (1, 3, 5))
 def tone(path, wpx, crop=None, con=1.0, gamma=1.0, sharp=120, cut=1, eq=0.0):
     """Greyscale tone map of a photo at the dither grid, 0 (black) to 1 (white)."""
-    im = Image.open(path).convert("L")
+    im = open_src(path).convert("L")
     if crop: im = im.crop(crop)
     hpx = max(1, int(round(wpx * im.height / im.width)))
     im = ImageOps.autocontrast(im, cutoff=cut).resize((wpx, hpx), Image.LANCZOS)
@@ -430,9 +448,13 @@ def fx_pix(P):
     A = fx_art(P.img.width, P.img.height, P.scale, P.img, P.mask); return A
 def art_gateway(t, th):
     # his own photo of the finished shell warehouse at TLP Gateway 65, as a one-bit dither with moving grain
-    tn = tone(SRC + "arco_closeout/own_gateway65_warehouse_interior_2026-06-02.jpg", 160, crop=(0, 250, 2400, 1700), gamma=0.95 if th == "light" else 1.2, eq=0.6, sharp=160)
-    d = density(tn, th, fade=0.12); H, Wd = d.shape; n = 8
-    frames = [mono_img(fs_dither(d, ripple(Wd, H, i / n)), t["ink"]) for i in range(n)]
+    src, n = "arco/gateway65_warehouse_interior_2026-06-02.jpg", 8
+    if have(src):
+        tn = tone(src, 160, crop=(0, 250, 2400, 1700), gamma=0.95 if th == "light" else 1.2, eq=0.6, sharp=160)
+        d = density(tn, th, fade=0.12); H, Wd = d.shape
+        frames = [mono_img(fs_dither(d, ripple(Wd, H, i / n)), t["ink"]) for i in range(n)]
+    else:
+        frames = frozen("gateway", th, n); Wd, H = frames[0].size
     return fx_grain(fx_art(Wd, H, 2, frames[0]), frames)
 def art_bollards(t, th):
     # drawn, not photographed: three steel pipe bollards, one per procurement method named on the CV
@@ -533,7 +555,7 @@ def pix_art(img, mask, scale):
     return A
 def art_tower(t, th, wpx=92, scale=2):
     # true-colour point cloud from his research website: white keyed out, steel greys, shading and the "64" kept
-    a = np.asarray(Image.open(SRC + "research_extra/tower_true_colour.webp").convert("RGBA")).astype(float)
+    a = np.asarray(open_src("research/tower_true_colour.webp").convert("RGBA")).astype(float)
     rgb, al = a[..., :3], a[..., 3] / 255
     fg = (al > 0.25) & (np.linalg.norm(255 - rgb, axis=-1) > 10)
     rgb, fg = bbox_crop(rgb, fg)
@@ -549,7 +571,7 @@ def art_tower(t, th, wpx=92, scale=2):
     return pix_art(quant(small, mask, 14), mask, scale)
 def art_highway(t, th, wpx=112, scale=3):
     # the overpass scan from his research website: black scan holes become transparent, edges dither away
-    a = np.asarray(Image.open(SRC + "research_extra/highway_overpass_scan.webp").convert("RGB").crop((0, 90, 2000, 960))).astype(float)
+    a = np.asarray(open_src("research/highway_overpass_scan.webp", (0, 90, 2000, 960)).convert("RGB")).astype(float)
     fg = a.max(-1) > 34
     small, cov = down(a, fg, wpx)
     mask = NDI.binary_opening(cov > 0.5, np.ones((2, 2)))
@@ -566,7 +588,11 @@ def art_highway(t, th, wpx=112, scale=3):
     return fx_layers(A, split_random(img, 14, seed=11), step=0.07, fade=0.18)
 def art_render(t, th, wpx=150, scale=3):
     # the Alliance Plainfield rendering with the sky keyed out and every outer edge dithered away
-    a = np.asarray(Image.open(IMGS["render"][0]).convert("RGB")).astype(float)
+    if not have(IMGS["render"][0]):
+        img = frozen("render", th); mask = np.asarray(img)[..., 3] > 0
+        A = fx_art(img.width, img.height, scale, img, mask); A.envelope = True
+        return fx_seq(A, frozen("render_coarse", th, 4), slot=0.22)
+    a = np.asarray(open_src(IMGS["render"][0]).convert("RGB")).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     sky = (b > r + 18) & (b > 150)
     lab, n = NDI.label(sky); top = set(np.unique(lab[:3])) - {0}
@@ -585,7 +611,9 @@ def art_render(t, th, wpx=150, scale=3):
     return fx_seq(A, coarse_color(img, (16, 8, 4, 2)), slot=0.22)
 def art_logo(t, th, wpx=124, scale=2, crop=(0, 0, 325, 186)):
     # the ARCO/Murray mark: anti-aliased edges become an ordered dither, colours pulled toward the page
-    a = np.asarray(Image.open(IMGS["logo"][0]).convert("RGB").crop(crop)).astype(float)
+    if not have(IMGS["logo"][0]):
+        img = frozen("logo", th); return pix_art(img, np.asarray(img)[..., 3] > 0, scale)
+    a = np.asarray(open_src(IMGS["logo"][0], crop).convert("RGB")).astype(float)
     fg = np.linalg.norm(255 - a, axis=-1) > 30
     a, fg = bbox_crop(a, fg)
     small, cov = down(a, fg, wpx)
@@ -597,9 +625,9 @@ def fade_mask(m, R):
     """One-bit picture whose outer frame dithers away."""
     return m & (edge_ramp(np.ones_like(m), R) > bayer_at(*m.shape) * 0.985)
 # ---------------- his site photos: a limited palette with an ordered dither, so the scene stays recognisable
-def photo_cells(path, wpx, crop, t, th, sat=1.1, con=1.05, k=0.10, lift=0.0, gamma=1.0):
+def photo_cells(path, wpx, crop, t, th, sat=1.1, con=1.05, k=0.10, lift=0.0, gamma=1.0, ref_w=None):
     """A photo averaged onto the cell grid, colours pulled toward the page (k), lifted on dark pages."""
-    im = Image.open(path).convert("RGB").crop(crop)
+    im = open_src(path, crop, ref_w).convert("RGB")
     hpx = max(1, int(round(wpx * im.height / im.width)))
     im = ImageOps.autocontrast(im, cutoff=0.5).resize((wpx, hpx), Image.LANCZOS)
     im = ImageEnhance.Color(im).enhance(sat); im = ImageEnhance.Contrast(im).enhance(con)
@@ -629,7 +657,7 @@ def soft_frame(H, Wd, R):
 def art_reservoir(t, th):
     # his own site-visit photo of the Blenheim-Gilboa reservoir (hand at the left edge cropped out):
     # a 24-colour palette with an ordered dither, resolving coarse to fine
-    path = SRC + "nypa_site/own_blenheim_gilboa_reservoir_2025-06-25.jpeg"
+    path = "nypa/blenheim_gilboa_reservoir_2025-06-25.jpeg"
     crop = (170, 140, 1024, 640)
     rgb = photo_cells(path, 160, crop, t, th, sat=1.1, con=1.0, k=0.06 if th == "light" else 0.12, gamma=0.95 if th == "light" else 0.85)
     H, Wd = rgb.shape[:2]; mask = soft_frame(H, Wd, 12)
@@ -647,9 +675,9 @@ def art_reservoir(t, th):
 def art_dam(t, th):
     # his own site-visit photo at Massena, cropped to the curved spillway dam: a 10-colour ordered dither,
     # wiped in left to right, then crossed by a gold scan band
-    path = SRC + "nypa_site/own_massena_long_sault_dam_2025-06-27.jpg"
-    crop = (760, 840, 2400, 1800)
-    rgb = photo_cells(path, 160, crop, t, th, sat=1.2, con=1.1, k=0.08 if th == "light" else 0.16)
+    path = "nypa/massena_long_sault_dam_2025-06-27.jpeg"
+    crop = (760, 840, 2400, 1800)   # written for the 2400 x 1800 copy; open_src scales it to the 1024 px copy on this PC
+    rgb = photo_cells(path, 160, crop, t, th, sat=1.2, con=1.1, k=0.08 if th == "light" else 0.16, ref_w=2400)
     H, Wd = rgb.shape[:2]; mask = soft_frame(H, Wd, 12)
     pal = palette_of(rgb, 10)
     q = odither(rgb, pal, 30); fin = rgba(q, mask)
@@ -661,7 +689,12 @@ def art_dam(t, th):
 def art_deacon(t, th):
     # the Demon Deacon statue as a gold silhouette (sky keyed out, trees and plinth dropped);
     # every edge falls off in an ordered dither, and the columns start sorted and fall into place
-    a = np.asarray(Image.open(SRC + "football/wfu_demon_deacon_statue_desktop_deacon.jpg").convert("RGB").crop((540, 40, 1620, 1050))).astype(float)
+    src = "wfu/wfu_demon_deacon_statue_desktop_deacon.jpg"
+    if not have(src):
+        m = np.asarray(frozen("deacon", th))[..., 3] > 0; H, wpx = m.shape
+        A = fx_art(wpx, H, 3, mono_img(m, t["gold"]), m)
+        return fx_seq(A, sort_frames(m, t["gold"], (H, H // 2 + 1, H // 4 + 1, H // 8 + 1, 6)), slot=0.26)
+    a = np.asarray(open_src(src, (540, 40, 1620, 1050)).convert("RGB")).astype(float)
     lum = a.mean(-1) / 255; sky = (a[..., 2] > a[..., 0] + 22) | (lum > 0.5)
     fg = (~sky).astype(float) * np.clip((0.42 - lum) / 0.2, 0, 1)
     wpx = 100; hpx = int(round(wpx * a.shape[0] / a.shape[1]))
@@ -678,7 +711,7 @@ def art_deacon(t, th):
 
 def art_reynolds(t, th, wpx=104, scale=3):
     # his capstone team's Reynolds Railway badge, resolving from coarse blocks to the final pixels
-    a = np.asarray(Image.open(SRC + "reynolds/reynolds_railway_logo_transparent_844.png").convert("RGBA")).astype(float)
+    a = np.asarray(open_src("reynolds/reynolds_railway_logo_transparent_844.png").convert("RGBA")).astype(float)
     fg = a[..., 3] > 100; rgb = a[..., :3]
     rgb, fg = bbox_crop(rgb, fg)
     small, cov = down(rgb, fg, wpx)
@@ -1155,12 +1188,14 @@ def cta_svg(key, label, t, primary, idx):
             f'<text x="36" y="{CTA_H/2+4.5:.1f}" textLength="{tl:.1f}" lengthAdjust="spacingAndGlyphs">{E(label)}</text>'
             f'<g class="go">{arrow}</g><rect class="sh" x="8" y="{CTA_H-5}" width="10" height="2"/></g>\n</svg>'), w
 
-os.makedirs(f"{OUT}/page", exist_ok=True)
+def write(path, text):
+    with open(path, "w", encoding="utf-8", newline="\n") as fh: fh.write(text)
+os.makedirs(os.path.join(OUT, "page"), exist_ok=True)
 cta_meta = []
 for i, (key, label, href, primary) in enumerate(CTAS):
     for th, t in THEMES.items():
         svg, w = cta_svg(key, label, t, primary, i)
-        open(f"{OUT}/page/cta_{key}_{th}.svg", "w").write(svg)
+        write(os.path.join(OUT, "page", f"cta_{key}_{th}.svg"), svg)
     cta_meta.append((key, label, href, w, CTA_H))
 meta = []
 for th, t in THEMES.items():
@@ -1168,9 +1203,10 @@ for th, t in THEMES.items():
     secs = content(t, th); FOLD[0] = int(secs[0].y + 8)
     for sec in secs:
         svg, H = render(sec, t, off)
-        open(f"{OUT}/page/{sec.name}_{th}.svg", "w").write(svg)
+        write(os.path.join(OUT, "page", f"{sec.name}_{th}.svg"), svg)
         if th == "light": meta.append((sec.name, sec.alt, sec.href, H))
         off += H
 print("total px", off, "fold", FOLD[0], "seconds", round(T(off), 1))
-import json; json.dump(meta, open("meta.json", "w")); json.dump(cta_meta, open("cta.json", "w"))
-open("full.md", "w").write("\n".join(l for sec in secs for l in sec.md))
+import json
+write("meta.json", json.dumps(meta)); write("cta.json", json.dumps(cta_meta))
+write("full.md", "\n".join(l for sec in secs for l in sec.md))
