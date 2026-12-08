@@ -800,7 +800,7 @@ def numbers(sec, t):
     cells = [
       ("CLAYTON LAB", "9 of 9", ["1 of 9", "3 of 9", "5 of 9", "7 of 9"], "members matched, on 4 of 5 point clouds"),
       ("CLAYTON LAB", "<0.7%", ["<4.0%", "<2.0%", "<1.2%"], "median length error"),
-      ("CLAYTON LAB", "7.6x", ["1.0x", "2.5x", "4.4x", "6.1x"], "entry-level LiDAR drone cost vs. camera kit"),
+      ("CLAYTON LAB", "~7.6x", ["~1.0x", "~2.5x", "~4.4x", "~6.1x"], "entry-level LiDAR drone vs. likely camera kit"),
       ("ARCO/MURRAY", "$1.4M", ["$0.2M", "$0.5M", "$0.9M", "$1.2M"], "buyout across 7 trades"),
       ("ARCO/MURRAY", "~$200k", ["~$40k", "~$90k", "~$140k", "~$180k"], "recovered of the gap to the agreed GMP"),
       ("ARCO/MURRAY", "$5-20k", ["$5k", "$5-10k", "$5-15k"], "potential savings per project, bollard model"),
