@@ -13,9 +13,14 @@ def pic(name, alt, size):
 def section(name, alt, href, h):
     p = pic(name, alt, 'width="100%"')
     return f'<a href="{href}">{p}</a>' if href else p
-out = [section(*meta[0]), ""]
-out += ['<p align="center">'] + [f'  <a href="{href}">{pic("cta_" + key, label, f"height={chr(34)}{h}{chr(34)}")}</a>' for key, label, href, w, h in ctas] + ["</p>", ""]
-for m in meta[1:]: out += [section(*m), ""]
+# The page leads with the hero, research and ARCO/Murray; the link buttons follow those two sections.
+BUTTONS_AFTER = "03_arco"
+buttons = ['<p align="center">'] + [f'  <a href="{href}">{pic("cta_" + key, label, f"height={chr(34)}{h}{chr(34)}")}</a>' for key, label, href, w, h in ctas] + ["</p>", ""]
+out = []
+for m in meta:
+    out += [section(*m), ""]
+    if m[0] == BUTTONS_AFTER: out += buttons
+assert any(m[0] == BUTTONS_AFTER for m in meta), "button anchor section is missing"
 out += ['<p align="center">'] + [f'  <a href="{href}">{label}</a>' + (" |" if i < len(ctas) - 1 else "") for i, (key, label, href, w, h) in enumerate(ctas)] + ["</p>", ""]
 out += ["<details>", "<summary><b>Full written version, with links</b></summary>", "", full, "", "</details>", ""]
 with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n") as fh: fh.write("\n".join(out))

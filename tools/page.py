@@ -686,13 +686,13 @@ def art_dam(t, th):
     A = fx_art(Wd, H, 2, fin, mask); A.envelope = True
     return fx_print(A, t, "x", dur=1.4, loop_img=mono_img(mask & ink, t["gold"]))
 
-def art_deacon(t, th):
+def art_deacon(t, th, scale=3):
     # the Demon Deacon statue as a gold silhouette (sky keyed out, trees and plinth dropped);
     # every edge falls off in an ordered dither, and the columns start sorted and fall into place
     src = "wfu/wfu_demon_deacon_statue_desktop_deacon.jpg"
     if not have(src):
         m = np.asarray(frozen("deacon", th))[..., 3] > 0; H, wpx = m.shape
-        A = fx_art(wpx, H, 3, mono_img(m, t["gold"]), m)
+        A = fx_art(wpx, H, scale, mono_img(m, t["gold"]), m)
         return fx_seq(A, sort_frames(m, t["gold"], (H, H // 2 + 1, H // 4 + 1, H // 8 + 1, 6)), slot=0.26)
     a = np.asarray(open_src(src, (540, 40, 1620, 1050)).convert("RGB")).astype(float)
     lum = a.mean(-1) / 255; sky = (a[..., 2] > a[..., 0] + 22) | (lum > 0.5)
@@ -706,10 +706,10 @@ def art_deacon(t, th):
     lab, n = NDI.label(solid)
     body = NDI.binary_dilation(lab == np.bincount(lab[: H // 2].ravel(), minlength=n + 1)[1:].argmax() + 1, iterations=1)
     m = (cov * body * side * foot) > (bayer_at(H, wpx) * 0.85 + 0.08)
-    A = fx_art(wpx, H, 3, mono_img(m, t["gold"]), m)
+    A = fx_art(wpx, H, scale, mono_img(m, t["gold"]), m)
     return fx_seq(A, sort_frames(m, t["gold"], (H, H // 2 + 1, H // 4 + 1, H // 8 + 1, 6)), slot=0.26)
 
-def art_reynolds(t, th, wpx=104, scale=3):
+def art_reynolds(t, th, wpx=120, scale=2):
     # his capstone team's Reynolds Railway badge, resolving from coarse blocks to the final pixels
     a = np.asarray(open_src("reynolds/reynolds_railway_logo_transparent_844.png").convert("RGBA")).astype(float)
     fg = a[..., 3] > 100; rgb = a[..., :3]
@@ -721,6 +721,177 @@ def art_reynolds(t, th, wpx=104, scale=3):
     img = quant(small, mask, 16)
     A = fx_art(img.width, img.height, scale, img, mask)
     return fx_seq(A, coarse_color(img, (13, 8, 4, 2)), slot=0.24)
+
+def art_nypa(t, th, wpx, scale, mark_only=False):
+    # the New York Power Authority logo (Wikimedia Commons, public domain; see sources/manifest.md), as flat pixel art.
+    # mark_only keeps just the round mark at the left of the logo.
+    a = np.asarray(open_src("nypa/nypa_logo_commons_2000.png").convert("RGB")).astype(float)
+    if mark_only: a = a[:, :420]
+    fg = np.linalg.norm(255 - a, axis=-1) > 40
+    a, fg = bbox_crop(a, fg)
+    small, cov = down(a, fg, wpx)
+    if th == "dark": small = small + (255 - small) * 0.35
+    small = soften(small, t, k=0.06, con=1.0)
+    mask = cov > 0.45
+    return pix_art(quant(small, mask, 3), mask, scale)
+
+WATER = {"light": "#1f6feb", "dark": "#58a6ff"}
+def art_drainage(t, th, wpx=170, scale=2):
+    # a township road and stream map from his McCarthy work (a PennDOT base map he used as a working MS4 outfall map),
+    # redrawn as two-colour pixel art: roads in grey, streams in blue. Labels are dropped (small marks are removed).
+    src = "mccarthy/lower_pottsgrove_ms4_outfall_map_150dpi.png"
+    a = np.asarray(open_src(src, (1100, 1300, 2950, 2650)).convert("RGB")).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    dark = a.mean(-1) < 110
+    lab, n = NDI.label(dark, np.ones((3, 3)))
+    keep = np.zeros(n + 1, bool)
+    for i, sl in enumerate(NDI.find_objects(lab)):
+        if max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) > 70: keep[i + 1] = True   # roads are long, lettering is not
+    road = keep[lab]
+    water = NDI.binary_dilation((b > r + 50) & (g > r + 30), iterations=2)
+    H, Wd = road.shape; hpx = int(round(wpx * H / Wd))
+    pool = lambda m: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((wpx, hpx), Image.BOX)).astype(float) / 255
+    R = pool(road) > 0.06; Wt = (pool(water) > 0.05) & ~R
+    frame = soft_frame(hpx, wpx, 9)
+    R, Wt = R & frame, Wt & frame
+    rc, wc = hexrgb(t["mut"]), hexrgb(WATER[th])
+    def img(rm, wm):
+        arr = np.zeros((hpx, wpx, 4), np.uint8); arr[rm] = rc + (255,); arr[wm] = wc + (255,); return Image.fromarray(arr)
+    rs = np.random.RandomState(4).randint(0, 8, (hpx, wpx))
+    layers = [img(R & (rs == i), np.zeros_like(Wt)) for i in range(8)]                  # roads dissolve in
+    band = np.arange(hpx)[:, None] * np.ones((1, wpx), int) * 10 // hpx
+    layers += [img(np.zeros_like(R), Wt & (band == i)) for i in range(10)]              # then the streams run top to bottom
+    A = fx_art(wpx, hpx, scale, img(R, Wt), R | Wt); A.envelope = True
+    return fx_layers(A, layers, step=0.07, fade=0.12)
+
+def lum_of(c):
+    v = [x / 255 for x in hexrgb(c)]; v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+def legible(c, t, th, need=4.5):
+    """A brand colour, mixed toward white (dark page) or black (light page) until it reads against the page."""
+    if lum_of(c) < 0.03: return t["ink"]            # black marks take the page's ink colour in both themes
+    bg = lum_of(t["bg"]); rgb = np.array(hexrgb(c), float); tgt = 255.0 if th == "dark" else 0.0
+    for k in np.linspace(0, 1, 41):
+        cc = "#%02x%02x%02x" % tuple(int(round(v)) for v in rgb * (1 - k) + tgt * k)
+        l = lum_of(cc); ratio = (max(l, bg) + 0.05) / (min(l, bg) + 0.05)
+        if ratio >= need: return cc
+    return t["ink"]
+
+# Simple Icons 16.40.0 (CC0): brand colour per slug, from the Simple Icons data file. Paths are read from sources/logos.
+SI_HEX = {"python": "#3776AB", "rstudioide": "#75AADB", "autodeskrevit": "#186BFF", "dji": "#000000",
+          "anthropic": "#191919", "claude": "#D97757", "modelcontextprotocol": "#000000"}
+import re as _re0
+def si_path(slug):
+    raw = open(S(f"logos/{slug}.svg"), encoding="utf-8").read()
+    return _re0.search(r'<path d="([^"]+)"', raw).group(1)
+def logo_mark(t, th, mark, x, y, size):
+    """A Simple Icons logo ('si:slug') at size px, or a monospace tile with a short code for a product without one."""
+    if mark.startswith("si:"):
+        slug = mark[3:]; c = legible(SI_HEX[slug], t, th)
+        return f'<svg x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" viewBox="0 0 24 24"><path fill="{c}" d="{si_path(slug)}"/></svg>'
+    fs = {1: 20, 2: 17, 3: 14.5, 4: 12.5}[len(mark)]
+    return (f'<rect x="{x+1:.1f}" y="{y+1:.1f}" width="{size-2}" height="{size-2}" rx="7" fill="none" stroke="{t["gold"]}" stroke-width="1.6"/>'
+            f'<text class="mono" x="{x+size/2:.1f}" y="{y+size/2+fs*0.36:.1f}" text-anchor="middle" style="font-size:{fs}px">{E(mark)}</text>')
+
+def numbers(sec, t):
+    """By the numbers: CV figures, each tied to its role. Each figure counts up through a few frames, then holds;
+    the finished figure is the resting state (transient frames are hidden unless their animation is running)."""
+    GOLD = t["gold"]
+    cells = [
+      ("CLAYTON LAB", "9 of 9", ["1 of 9", "3 of 9", "5 of 9", "7 of 9"], "members matched, on 4 of 5 point clouds"),
+      ("CLAYTON LAB", "<0.7%", ["<4.0%", "<2.0%", "<1.2%"], "median length error"),
+      ("CLAYTON LAB", "7.6x", ["1.0x", "2.5x", "4.4x", "6.1x"], "entry-level LiDAR drone cost vs. camera kit"),
+      ("ARCO/MURRAY", "$1.4M", ["$0.2M", "$0.5M", "$0.9M", "$1.2M"], "buyout across 7 trades"),
+      ("ARCO/MURRAY", "~$200k", ["~$40k", "~$90k", "~$140k", "~$180k"], "recovered of the gap to the agreed GMP"),
+      ("ARCO/MURRAY", "$5-20k", ["$5k", "$5-10k", "$5-15k"], "potential savings per project, bollard model"),
+      ("NYPA", "hrs>min", ["hrs"], "a reinforcement check, ACI 318 tool"),
+      ("McCARTHY", "85+", ["10", "30", "55", "75"], "hours of surveying"),
+    ]
+    COLS, G, CH = 4, 10, 124
+    cw = (W - 2 * X0 - (COLS - 1) * G) / COLS; NS = 30; ncw = NS * 0.6
+    y0 = sec.y - 6
+    for i, (tag, fin, frames, cap) in enumerate(cells):
+        x = X0 + (i % COLS) * (cw + G); y = y0 + (i // COLS) * (CH + G)
+        d = 0.15 + (i % COLS) * 0.12 + (i // COLS) * 0.2; slot = 0.09
+        o = [f'<rect class="tile" x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{CH}" rx="10"/>',
+             f'<rect x="{x+15:.1f}" y="{y+14:.1f}" width="7" height="7" fill="{GOLD}"/>',
+             f'<text class="yr" x="{x+29:.1f}" y="{y+21.8:.1f}">{E(tag)}</text>']
+        nx, ny = x + 15, y + 60
+        for k, f in enumerate(frames):
+            o.append(f'<text class="nb fx fo" style="animation-delay:@T+{d+k*slot:.2f}@;animation-duration:{slot}s" x="{nx:.1f}" y="{ny:.1f}">{E(f)}</text>')
+        dz = f"animation-delay:@T+{d+len(frames)*slot:.2f}@;animation-duration:.05s"
+        if fin == "hrs>min":     # hours to minutes: the two words with a pixel arrow between them
+            ax = nx + 3 * ncw + 8
+            arrow = "".join(f'<rect x="{ax+dx:.1f}" y="{ny-11+dy:.1f}" width="3" height="3" fill="{GOLD}"/>' for dx, dy in
+                            [(0, 0), (3, 0), (6, 0), (9, 0), (12, 0), (15, 0), (12, -3), (9, -6), (12, 3), (9, 6)])
+            o.append(f'<g class="fx fz" style="{dz}"><text class="nb" x="{nx:.1f}" y="{ny:.1f}">hrs</text>{arrow}'
+                     f'<text class="nb" x="{ax+26:.1f}" y="{ny:.1f}">min</text></g>')
+        else:
+            o.append(f'<text class="nb fx fz" style="{dz}" x="{nx:.1f}" y="{ny:.1f}">{E(fin)}</text>')
+        o.append(f'<rect class="nbar fx" style="animation-delay:@T+{d:.2f}@" x="{nx:.1f}" y="{ny+10:.1f}" width="{cw-30:.1f}" height="3" fill="{GOLD}"/>')
+        lines, _ = wrap_even(cap, int((cw - 30) / (13 * 0.61)))
+        for j, ln in enumerate(lines):
+            o.append(f'<text class="nc" x="{nx:.1f}" y="{ny+33+j*17:.1f}">{E(ln)}</text>')
+        sec.add(y + 1 + i * 0.001, "".join(o))
+    sec.xcss = getattr(sec, "xcss", "") + (f'.nb{{font-size:{NS}px;font-weight:800;fill:{t["ink"]}}}.nc{{font-size:13px;fill:{t["val"]}}}'
+        '.nbar{transform-box:fill-box;transform-origin:0 50%;animation:bar .6s ease-out both}@keyframes bar{from{transform:scaleX(0)}to{transform:none}}')
+    sec.y = y0 + 2 * CH + G + 22
+
+SKILLS = [   # (category, [(name under the tile, mark)]); names and grouping from the CV skills list
+ ("Data and modeling", 0, [("Python", "si:python"), ("MATLAB", "MAT"), ("RStudio", "si:rstudioide"), ("Microsoft Excel", "XLS")]),
+ ("Construction management", 5, [("Procore", "PC"), ("Bluebeam Revu", "BB"), ("Microsoft Project", "MSP")]),
+ ("Engineering and BIM", 0, [("STAAD.Pro", "STD"), ("RISA-3D", "R3D"), ("Civil 3D", "C3D"), ("Revit", "si:autodeskrevit"),
+                             ("SOLIDWORKS", "SW"), ("Fusion 360", "F360"), ("Mathcad", "MCD"), ("Hydraflow", "HYD")]),
+ ("Reality capture", 0, [("Flyability Inspector 5 LiDAR", "FLY"), ("Pix4D", "P4D"), ("DJI drone photogrammetry", "si:dji")]),
+]
+CERTS = [("Procore Certified Project Manager (3 courses)", "PC"), ("Anthropic: MCP", "si:modelcontextprotocol"),
+         ("Anthropic: Claude API", "si:claude"), ("Anthropic: AI Fluency", "si:anthropic")]
+def skills_grid(sec, t, th):
+    """Skills as a grid of tool tiles grouped by the CV categories; certifications as small badges."""
+    COLS, G = 8, 8; tw = (W - 2 * X0 - (COLS - 1) * G) / COLS; TH, IC = 112, 38; NF = 11.5
+    rows = [[SKILLS[0], SKILLS[1]], [SKILLS[2]], [SKILLS[3]]]
+    k = 0
+    for ri, row in enumerate(rows):
+        y = sec.y
+        for cat, slot0, tools in row:
+            gx = X0 + slot0 * (tw + G)
+            sec.add(y - 1, f'<g class="l" @D@><text class="gk" x="{gx+2:.1f}" y="{y:.1f}">{E(cat)}</text></g>')
+            for j, (name, mark) in enumerate(tools):
+                x = gx + j * (tw + G); ty = y + 12
+                lines = wrap(name, int((tw - 8) / (NF * 0.6)))
+                o = [f'<rect class="tile" x="{x:.1f}" y="{ty:.1f}" width="{tw:.1f}" height="{TH}" rx="10"/>',
+                     logo_mark(t, th, mark, x + tw / 2 - IC / 2, ty + 12, IC)]
+                ly = ty + 12 + IC + 20 + (3 - len(lines)) * 7
+                for ln in lines:
+                    o.append(f'<text class="tn" x="{x+tw/2:.1f}" y="{ly:.1f}" text-anchor="middle">{E(ln)}</text>'); ly += 14
+                sec.add(ty + 2 + j * 0.001, f'<g class="pop fx" style="animation-delay:@T+{0.05*j:.2f}@">' + "".join(o) + '</g>')
+                k += 1
+        if ri == 2:     # certifications sit to the right of reality capture
+            cx = X0 + 4 * (tw + G) - tw / 2
+            sec.add(y - 1, f'<g class="l" @D@><text class="gk" x="{cx+2:.1f}" y="{y:.1f}">Certifications</text></g>')
+            for j, (name, mark) in enumerate(CERTS):
+                by = y + 12 + j * 28.5; bw = 36 + len(name) * 12.5 * 0.61 + 14
+                o = (f'<rect class="badge" x="{cx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="24" rx="12"/>'
+                     + (logo_mark(t, th, mark, cx + 9, by + 4, 16) if mark.startswith("si:") else
+                        f'<text class="mono" x="{cx+18:.1f}" y="{by+16.5:.1f}" text-anchor="middle" style="font-size:10px">{E(mark)}</text>')
+                     + f'<text class="bt" x="{cx+34:.1f}" y="{by+16.5:.1f}">{E(name)}</text>')
+                sec.add(by + 2 + j * 0.001, f'<g class="pop fx" style="animation-delay:@T+{0.25+0.08*j:.2f}@">{o}</g>')
+        sec.y = y + 12 + TH + 34
+    sec.y -= 8
+    sec.xcss = getattr(sec, "xcss", "") + (f'.tile{{fill:none;stroke:{t["rule"]};stroke-width:1.5}}.gk{{font-size:13px;font-weight:700;fill:{t["key"]}}}'
+      f'.tn{{font-size:{NF}px;fill:{t["ink"]}}}.mono{{font-weight:800;fill:{t["val"]}}}.badge{{fill:none;stroke:{t["gold"]};stroke-width:1.4}}.bt{{font-size:12.5px;fill:{t["ink"]}}}'
+      '.pop{transform-box:fill-box;transform-origin:50% 60%;animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}'
+      '@keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.85)}60%{opacity:1}100%{opacity:1;transform:none}}')
+
+def hdr(s, name, role, where, logo=None, gap=34):
+    """Organisation header: name, role, place and dates, with an optional logo at the right."""
+    if logo is not None:
+        if hasattr(logo, "frag"): place_fx(s, logo, W - X0 - logo.w - 4, s.y - 22)
+        else: place_pix(s, logo, W - X0 - logo.w - 4, s.y - 22)
+    s.t(X0, name, "org"); s.y += 26
+    s.t(X0, role, "v b"); s.y += 24
+    s.t(X0, where, "mu"); s.y += gap
+    if logo is not None: s.y = max(s.y, logo.bottom + 14)
 
 def stage_imgs(t):
     random.seed(7)
@@ -802,11 +973,13 @@ def tiles(sec, t, th):
     truss_uri = stage_imgs(t)[4]
     logo = make_pix("logo", 62, 2, th, crop=(0, 60, 325, 186), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten")
     seal = make_mono("seal", 64, 1, GOLD)
+    nypa = art_nypa(t, th, 56, 1, mark_only=True)      # the round mark of the NYPA logo (Wikimedia Commons, public domain)
+    mcc = make_pix("mcc", 110, 1, th, crop=(0, 0, 2550, 1017), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten")
     items = [
       ("2025 TO PRESENT", ("img", truss_uri, 148, 64), "Clayton Lab", "Undergraduate Researcher"),
       ("2026", ("img", png_uri(logo.img), logo.w, logo.h), "ARCO/Murray", "Project Management Intern, Industrial Team"),
-      ("2025", ("txt", "NYPA", 30), "New York Power Authority", "Civil/Structural Engineering Developmental Intern"),
-      ("2024", ("txt", "McCarthy", 21), "McCarthy Engineering", "Civil Engineering Intern"),
+      ("2025", ("img", png_uri(nypa.img), nypa.w, nypa.h), "New York Power Authority", "Civil/Structural Engineering Developmental Intern"),
+      ("2024", ("img", png_uri(mcc.img), mcc.w, mcc.h), "McCarthy Engineering", "Civil Engineering Intern"),
       ("2023 TO 2026", ("img", png_uri(seal.img), seal.w, seal.h), "Wake Forest Football", "Student Manager, then Defensive Student Assistant"),
     ]
     RS, RLS, RLH = 14.0, -0.3, 17.5      # role text: 14 px in the 920 px SVG is 12.9 px when GitHub draws it 846 px wide
@@ -940,170 +1113,143 @@ def md_items(sec, items):
         if kind != "b": sec.md.append("")
 
 def content(t, th):
+    """The short page. Every line of text is selected or shortened from the CV (tools/cv.md); the full CV is the
+    collapsed written version in the README."""
     S = []; FXN[0] = 0
     def new(name, alt, href=None):
-        s = Sec(name, alt, href); s.md = []; S.append(s); return s
-    def org(s, name, where, role, dates):
-        s.org(name, where, role, dates); s.md += [f"### {name}", "", f"**{role}** | {where} | {dates}", ""]
+        s = Sec(name, alt, href); S.append(s); return s
     def fl(s, side, art, items, n_full=FULL, dy=-18):
-        block(s, side, art, items, n_full, dy); md_items(s, items); s.md.append("")
+        block(s, side, art, items, n_full, dy)
     def plain(s, items):
         A = Art(); A.ext = []; A.top = 0; A.ch = 1; A.bottom = 0
-        flow(s, A, "R", items); s.y -= 26; md_items(s, items); s.md.append("")
+        flow(s, A, "R", items); s.y -= 26
 
-    # ---------------- hero / education
-    s = new("01_hero", "Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics. 2025 to present: Clayton Lab, Undergraduate Researcher. 2026: ARCO/Murray, Project Management Intern, Industrial Team. 2025: New York Power Authority, Civil/Structural Engineering Developmental Intern. 2024: McCarthy Engineering, Civil Engineering Intern. 2023 to 2026: Wake Forest Football, Student Manager, then Defensive Student Assistant.")
+    # ---------------- hero: name, school, role tiles, then the CV figures
+    s = new("01_hero", "Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics. 2025 to present: Clayton Lab, Undergraduate Researcher. 2026: ARCO/Murray, Project Management Intern, Industrial Team. 2025: New York Power Authority, Civil/Structural Engineering Developmental Intern. 2024: McCarthy Engineering, Civil Engineering Intern. 2023 to 2026: Wake Forest Football, Student Manager, then Defensive Student Assistant. By the numbers: Clayton Lab, 9 of 9 members matched on four of five point clouds, median length error under 0.7%, an entry-level LiDAR drone system costs about 7.6 times the likely camera kit. ARCO/Murray, $1.4M buyout across 7 trades, about $200k recovered of the gap to the agreed GMP, $5 to 20k potential savings per project from the bollard model. NYPA, a reinforcement check cut from hours to minutes. McCarthy, over 85 hours of surveying.")
     s.y = 52; s.t(X0, "BENJAMIN D. ZECHMAN", "name"); s.y += 38
     A = make_mono("seal", 72, 2, t["gold"])
     place_pix(s, A, W - X0 - A.w - 2, 4, grow=0.7)
     s.t(X0, "Wake Forest University", "org"); s.y += 26
     s.t(X0, "B.S. in Engineering, Civil & Environmental Concentration", "v b"); s.y += 24
-    s.t(X0, "Minor in Mathematics", "v b"); s.y += 34
-    HERO_P = "I will graduate from Wake Forest in Spring of 2027 as a recipient all four years of the Larry D. Smith Scholarship and have earned Dean's List honors in all six semesters so far (Fall 2023 to Spring 2026) with a 3.53 cumulative GPA and an elevated 3.81 GPA in my Engineering program of studies. I had the opportunity to earn those marks while spending my first three years on the Wake Forest Football Staff and researching inside the Clayton Lab, both roles that, by the conclusion, grew into taking on the responsibilities of a graduate assistant."
-    s.md += ["# Benjamin D. Zechman", "", "**Wake Forest University** | B.S. in Engineering, Civil & Environmental Concentration | Minor in Mathematics", "", HERO_P, "", ""]
-    it = [("p", "I will graduate from Wake Forest in Spring of 2027 as a recipient all four years of the Larry D. Smith Scholarship and have earned Dean's List honors in all six semesters so far (Fall 2023 to Spring 2026) with a 3.53 cumulative GPA and an elevated 3.81 GPA in my Engineering program of studies.")]   # the header shows the first sentence of the CV summary; the written version keeps both
-    flow(s, A, "R", it); s.y += 4
+    s.t(X0, "Minor in Mathematics", "v b"); s.y += 30
+    s.t(X0, "Spring 2027  |  Larry D. Smith Scholarship, all four years", "mu"); s.y += 22
+    s.t(X0, "Dean's List, all six semesters  |  3.81 GPA in Engineering", "mu"); s.y += 34
+    s.y = max(s.y, A.bottom + 22)
     tiles(s, t, th)
+    s.y += 8; s.label("BY THE NUMBERS")
+    numbers(s, t)
 
     # ---------------- research
-    s = new("02_research", "Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, August 2025 to present. Five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with point cloud scans of a water tower and a highway overpass. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement", "https://github.com/benzechman/uav-photogrammetry-structural-measurement")
-    s.label("RESEARCH EXPERIENCE"); s.md += ["## Research Experience", ""]
-    org(s, "Clayton Lab, Wake Forest University Department of Engineering", "Winston-Salem, NC", "Undergraduate Researcher", "August 2025 to Present")
+    s = new("02_research", "Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, Winston-Salem, NC, August 2025 to present. A UAV-based structural measurement pipeline in five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with point cloud scans of a water tower and a highway overpass. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement", "https://github.com/benzechman/uav-photogrammetry-structural-measurement")
+    s.label("RESEARCH EXPERIENCE")
+    s.org("Clayton Lab, Wake Forest University Department of Engineering", "Winston-Salem, NC", "Undergraduate Researcher", "August 2025 to Present")
     strip(s, t)
-    # Short version for the profile page: sentences selected from the CV. The full method lives in the research repo README.
-    RES_FULL = [("p", "I have had the chance to research under Dr. Clayton, Chair of Wake Forest's Department of Engineering, and develop a UAV-based structural measurement pipeline that turns drone photogrammetry into usable engineering measurements. The inspiration is a low-cost alternative to LiDAR inspection: I priced the camera system item by item against three tiers of UAV LiDAR, and an entry-level LiDAR drone system costs about 7.6 times the likely camera kit. The capturing process my research examines uses for each structure only a DJI Mini 4 Pro and a handheld Sony a7 III, and then the processing software Pix4Dmatic to generate the point cloud utilized."), ("p", "The pipeline, built entirely in MATLAB, cleans the raw point cloud and automatically separates individual structural members by geometry, surface patching, and spatial density. I researched the point-cloud methods behind each stage and wrote the pipeline as five scripts in base MATLAB with no toolboxes, coding the noise filtering, surface segmentation, and geometric primitive fitting myself and using AI coding agents to help build, audit, and batch-run the code. It measures each member's shape, orientation, and cross section, then scores the results against reference measurements in an automated pass/fail report."), ("p", 'When looking to test it, I constructed a synthetic system that generates progressively degraded models of a pedestrian bridge with known dimensions and traces each measurement failure back to the stage that caused it. I am now constructing a report as well as looking to verify the scripts on further field examples.'), ("p", 'The point cloud runs through five scripts in base MATLAB. S1 cleans out noise and stray points, S2 separates the structure from the ground, S3 splits it into flat surface patches, S4 joins the patches into members and measures each one, and S5 checks every member against the known truss.'), ("b", 'I verified the system on five synthetic point clouds of one truss with known member sizes and rising noise and clutter; on four of five it matched nine of nine members with a median length error under 0.7%.'), ("b", 'I am now in the process of constructing a report that we are looking to move to publication by the conclusion of my time at WFU.')]
-    md_items(s, RES_FULL); s.md += ["", "Code, method and results: [github.com/benzechman/uav-photogrammetry-structural-measurement](https://github.com/benzechman/uav-photogrammetry-structural-measurement)", ""]
-    it = [("p", "I have had the chance to research under Dr. Clayton, Chair of Wake Forest's Department of Engineering, and develop a UAV-based structural measurement pipeline that turns drone photogrammetry into usable engineering measurements. The pipeline, built entirely in MATLAB, cleans the raw point cloud and automatically separates individual structural members by geometry, surface patching, and spatial density. It measures each member's shape, orientation, and cross section, then scores the results against reference measurements in an automated pass/fail report."),
-          ("p", "The capturing process my research examines uses for each structure only a DJI Mini 4 Pro and a handheld Sony a7 III, and then the processing software Pix4Dmatic to generate the point cloud utilized."),
-          ("b", 'I verified the system on five synthetic point clouds of one truss with known member sizes and rising noise and clutter; on four of five it matched nine of nine members with a median length error under 0.7%.')]
     TW_ = art_tower(t, th)
     place_pix(s, TW_, W - X0 - TW_.w - 4, s.y - 22)
-    flow(s, None, None, it[:1], 80, multi=[(TW_, "R")])
+    flow(s, None, None, [("p", "A UAV-based structural measurement pipeline that turns drone photogrammetry into usable engineering measurements, as a low-cost alternative to LiDAR inspection.")], 80, multi=[(TW_, "R")])
     HW = art_highway(t, th)
     place_fx(s, HW, X0 - 6, s.y - 14)
-    flow(s, None, None, it[1:2], 80, multi=[(TW_, "R"), (HW, "L")])
-    s.y = max(s.y, HW.bottom + 18)          # the bullet starts clear of the highway, so it keeps its hanging indent
-    flow(s, None, None, it[2:], 80, multi=[(TW_, "R")])
-    s.y = max(s.y + 22, HW.bottom + 40)
-    repo_pointer(s, t, X0, W - 2*X0 - (TW_.w + 34 if TW_.bottom > s.y - 30 else 0), "FULL METHOD, CODE AND RESULTS", 'github.com/benzechman/uav-photogrammetry-structural-measurement')
+    flow(s, None, None, [("b", "For each structure, only a DJI Mini 4 Pro and a handheld Sony a7 III, then Pix4Dmatic to generate the point cloud.")], 80, multi=[(TW_, "R"), (HW, "L")])
+    s.y = max(s.y, HW.bottom + 18)
+    flow(s, None, None, [("b", "Five scripts in base MATLAB with no toolboxes: noise filtering, surface segmentation, and geometric primitive fitting."),
+                         ("b", "On four of five synthetic point clouds it matched nine of nine members with a median length error under 0.7%.")], 80, multi=[(TW_, "R")])
     s.y = max(s.y, TW_.bottom) + 18
 
-    # ---------------- ARCO
-    s = new("03_arco", "Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a dithered photo of the TLP Gateway 65 warehouse interior and a drawing of three steel pipe bollards.")
-    s.label("PROFESSIONAL EXPERIENCE"); s.md += ["## Professional Experience", "", "### ARCO/Murray National Construction (Design-Build)", "", "**Project Management Intern, Industrial Team** | Chicago, IL | May 2026 to August 2026", ""]
-    A = art_logo(t, th)
-    place_pix(s, A, W - X0 - A.w - 4, s.y - 22)
-    s.t(X0, "ARCO/Murray National Construction (Design-Build)", "org"); s.y += 26
-    s.t(X0, "Project Management Intern, Industrial Team", "v b"); s.y += 24
-    s.t(X0, "Chicago, IL  |  May 2026 to August 2026", "mu"); s.y += 34
-    it = [("p", "I worked on three projects in one summer, from buyout to closeout: I bought out trades on a new cross-dock warehouse, closed out two finished logistics centers, and compared dewatering vendors for a third site. I also reconciled an executed change order for senior project managers and presented the intern capstone on switchgear procurement.")]
-    flow(s, A, "R", it, 80); md_items(s, it)
+    # ---------------- ARCO/Murray
+    s = new("03_arco", "Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Three projects in one summer, from buyout to closeout: Alliance Plainfield trade buyout, TLP Gateway 65 closeout, a bollard cost calculator and dewatering comparison sheets. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a dithered photo of the TLP Gateway 65 warehouse interior and a drawing of three steel pipe bollards.")
+    s.label("PROFESSIONAL EXPERIENCE")
+    hdr(s, "ARCO/Murray National Construction (Design-Build)", "Project Management Intern, Industrial Team", "Chicago, IL  |  May 2026 to August 2026", art_logo(t, th), gap=30)
+    s.t(X0, "Three projects in one summer, from buyout to closeout.", ""); s.y += 34
     fl(s, "L", art_render(t, th), [
       ("sub", "Alliance Plainfield: Trade Buyout"), ("mu", "728k SF cross-dock warehouse, Plainfield, IL"),
-      ("p", "The price of work our team had forecasted and gone to agreement with for this 41.5-acre project ended up climbing with an unexpected market shift and heavy backlog, which left the agreed GMP short of what the work was forecasting to cost. Alongside the project manager, I worked with subcontractors on value engineering alternatives to the bid packages we initially distributed, allowing us to bring alternative options to the development group for solution-based alternatives. I carried the buyout for seven different trades across the cross-dock, taking each one from its first bid package through leveling to an award recommendation, for $1.4M in total."),
-      ("b", "Constructed bids in instructions and solicitation packages for 10 of the trades, and then conducted my own bid round by phoning subcontractors directly, establishing a bid timeline, while contacting 4 viable subcontractors per package."),
-      ("b", "Each of the bids is then leveled over a 6-day review period, catching unit pricing and quantity discrepancies between bidders and against the most up-to-date drawing sets, as the engineering teams continued to issue updated plans after the packages were out to bid."),
-      ("b", "I then ran bid analysis calls with each subcontractor individually, working through each of the discrepancies on call and challenging quantities and unit prices against the competing bids while not revealing where they fell to keep a fair and even market for all."),
-      ("b", "Presented my purchasing recommendation for each of the 7 trades to company leadership; my value engineering options recovered about $200k of the gap to the agreed GMP."),
+      ("p", "Carried the buyout for seven trades, from first bid package through leveling to an award recommendation, for $1.4M in total."),
+      ("b", "Contacted 4 viable subcontractors per package; leveled bids over a 6-day review period."),
+      ("b", "Value engineering options recovered about $200k of the gap to the agreed GMP."),
       ])
     fl(s, "R", art_gateway(t, th), [
       ("sub", "TLP Gateway 65: Closeout"), ("mu", "Two 210k SF logistics centers, Merrillville, IN"),
-      ("p", "When I joined the TLP Gateway 65 team, the two logistics centers had finished construction and were approaching their substantial completion date, which left the closeout as the remaining work before owner turnover. Alongside the project manager, I had the opportunity to take on the punch list on my own, building it out across the shell warehouses and interior office buildouts and working with each subcontractor to close out their remaining items. I carried the project through to its substantial completion date."),
-      ("b", "Built and distributed the pre-punch list for tenant improvement offices A and C, then closed every item on it ahead of the formal punch."),
-      ("b", "Coordinated outstanding work to closure across 6+ subcontractors, including riprap at the outfalls, site protection, hydroseeding, topsoil, and slab cleaning and sealing."),
-      ("b", "Organized as-built drawings and warranty documentation for all trades for owner turnover."),
+      ("p", "Took on the punch list and carried the project through to its substantial completion date."),
+      ("b", "Coordinated outstanding work to closure across 6+ subcontractors."),
+      ("b", "Organized as-built drawings and warranty documentation for owner turnover."),
       ])
     fl(s, "L", art_bollards(t, th), [
       ("sub", "Bollard Cost Calculator"), ("mu", "Lifecycle Cost Model"),
-      ("p", "The project manager I interned under gave me a side assignment to complete throughout the summer as an individual goal for myself: finding the lowest-cost way to buy steel bollards. Alongside a fellow intern, I developed a parametric Excel lifecycle cost model that compares three procurement methods (in-house fabrication, a pipe distributor, and a turnkey subcontract) across six U.S. markets, identifying $5 to 20k in potential savings per project."),
-      ("b", "Gathered quotes from pipe distributors and turnkey subcontractors across the six markets."),
-      ("b", "Integrated those quotes with material, fabrication, regional freight, and labor so one set of input prices for all three methods, then handed off the calculator, contact log, quotes, and version history."),
+      ("p", "A parametric Excel lifecycle cost model that compares three procurement methods across six U.S. markets, identifying $5 to 20k in potential savings per project."),
       ])
     plain(s, [("sub", "Dewatering and Cost Comparison Sheets"), ("mu", "Vendor comparison model, Port Hendry"),
-      ("p", "Two dewatering vendors bid the same work in a lump-sum style and in unit rates, so I built a 14-version model that normalizes both onto one adjustable scenario and picks the cheaper vendor for each.")])
-    s.y += 26
+      ("p", "A 14-version model that normalizes two dewatering vendors onto one adjustable scenario and picks the cheaper vendor.")])
+    s.y += 22
 
     # ---------------- NYPA
-    s = new("04_nypa", "Professional Experience: New York Power Authority (NYPA), Civil/Structural Engineering Developmental Intern, White Plains, NY, June 2025 to August 2025.")
-    org(s, "New York Power Authority (NYPA)", "White Plains, NY", "Civil/Structural Engineering Developmental Intern", "June 2025 to August 2025")
+    s = new("04_nypa", "Professional Experience: New York Power Authority (NYPA), Civil/Structural Engineering Developmental Intern, White Plains, NY, June 2025 to August 2025. Shown with the NYPA logo, a drawing of the three ACI 318 checks, a photo of the Blenheim-Gilboa reservoir and a photo of the dam at Massena.")
+    s.y += 10
+    hdr(s, "New York Power Authority (NYPA)", "Civil/Structural Engineering Developmental Intern", "White Plains, NY  |  June 2025 to August 2025", art_nypa(t, th, 124, 2))
     fl(s, "R", art_aci(t, th), [
       ("sub", "ACI 318 Calculation Tool"),
-      ("p", "I constructed an Excel calculation engine for ACI 318-14 sections 25.4 and 25.5. It allows engineers in the field to enter bar sizes and lengths that were common to NYPA's standards, and it returns development lengths, lap splices, and hook embedments with pass or fail outputs and an assumption log, enabling quick shop drawing checks. It cut a reinforcement check from hours to minutes."),
+      ("p", "An Excel calculation engine for ACI 318-14 sections 25.4 and 25.5: development lengths, lap splices, and hook embedments with pass or fail outputs."),
+      ("b", "It cut a reinforcement check from hours to minutes."),
       ])
     fl(s, "L", art_reservoir(t, th), [
       ("sub", "Mine Kill Boat Launch Review"), ("mu", "Blenheim-Gilboa Hydroelectric Project"),
-      ("p", "I reviewed structural shop drawings and IFC plans for a new boat ramp and slab-on-grade, helping verify reinforcement and site details against ACI 318 and NYSDOT standards. I also completed the concrete takeoffs for this project, including the main launch slab."),
+      ("p", "Reviewed structural shop drawings and IFC plans for a new boat ramp and slab-on-grade against ACI 318 and NYSDOT standards."),
+      ("b", "Completed the concrete takeoffs, including the main launch slab."),
       ])
     fl(s, "R", art_dam(t, th), [
       ("sub", "Site Visits and Inspection"),
-      ("p", "I had the chance to visit the Mine Kill Boat Launch, the Niagara Bridge project, and St. Lawrence in Massena over the summer, where I observed reinforcement placement and ADA curb ramp construction and took field measurements on site."),
-      ("b", "I tagged defects in Inspector 5 drone data for the St. Lawrence-FDR Power Project eel ladder, then wrote repair narratives that contractors could execute, covering the saw-cut, rebar cleaning and passivation, bonding agent, repair mortar, curing, and QC checks."),
+      ("p", "Visited the Mine Kill Boat Launch, the Niagara Bridge project, and St. Lawrence in Massena."),
+      ("b", "Tagged defects in Inspector 5 drone data for the St. Lawrence-FDR Power Project eel ladder, then wrote repair narratives that contractors could execute."),
       ])
 
     # ---------------- McCarthy + football
-    s = new("05_mccarthy_football", "Professional Experience: McCarthy Engineering Associates, Inc., Civil Engineering Intern, Reading, PA, May 2024 to August 2024. Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, August 2023 to January 2026.")
-    org(s, "McCarthy Engineering Associates, Inc.", "Reading, PA", "Civil Engineering Intern", "May 2024 to August 2024")
-    M = fx_pix(make_pix("mcc", 110, 3, th, crop=(0, 0, 2550, 1017), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten"))
-    fl(s, "L", fx_layers(M, split_random(M.img, 12), step=0.09, fade=0.2), [
-      ("p", "I had the chance to check stormwater management plans, BMPs, and land development plans against local codes for zoning, erosion control, drainage, and utilities. I also worked on my first cost estimate, preliminarily pricing parts of the Stone House Park parking lot in Wyomissing after the borough's $460,000 state grant (toward about $590,000) was approved."),
+    s = new("05_mccarthy_football", "Professional Experience: McCarthy Engineering Associates, Inc., Civil Engineering Intern, Reading, PA, May 2024 to August 2024. Shown with the McCarthy logo and a pixel drawing of a township road and stream map. Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, Winston-Salem, NC, August 2023 to January 2026.")
+    M = fx_pix(make_pix("mcc", 110, 2, th, crop=(0, 0, 2550, 1017), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten"))
+    hdr(s, "McCarthy Engineering Associates, Inc.", "Civil Engineering Intern", "Reading, PA  |  May 2024 to August 2024", fx_layers(M, split_random(M.img, 12), step=0.09, fade=0.2))
+    fl(s, "L", art_drainage(t, th), [
+      ("p", "Checked stormwater management plans, BMPs, and land development plans against local codes for zoning, erosion control, drainage, and utilities."),
       ("b", "Delineated drainage areas in AutoCAD Civil 3D and modeled runoff in Hydraflow Hydrographs."),
-      ("b", "Prepared and updated cost estimates, including revisions to get estimates ready for escrow."),
+      ("b", "First cost estimate: preliminarily pricing parts of the Stone House Park parking lot in Wyomissing."),
       ("b", "Logged over 85 hours of surveying: as-built, boundary, topographic, and stakeout."),
       ])
-    s.y += 8
-    org(s, "Wake Forest University Football (ACC)", "Winston-Salem, NC", "Student Manager, then Defensive Student Assistant", "August 2023 to January 2026")
-    fl(s, "R", art_deacon(t, th), [
-      ("p", "I spent my first three years at Wake Forest on the football staff, starting as a student manager (2023 to 2024) and finishing as a defensive student assistant (2025) with the responsibilities of a graduate assistant on a Division I athletics schedule."),
-      ("b", "I had the responsibility of signaling the defensive play calls from the sideline to on-field players in every game and practice of the 2025 season."),
-      ("b", "I was responsible for scouting each opponent on film to find their running backs' tendencies in the opposing red zone and then presented those findings to the linebackers every Thursday morning as we approached the game."),
-      ("b", "Following practice, I tracked and distributed film to defensive groups while also getting the chance to contribute in weekly game planning meetings with the defensive staff."),
-      ])
+    s.y += 4
+    D = art_deacon(t, th, scale=1)
+    place_fx(s, D, X0, s.y - 18)
+    tx = X0 + D.w + 26
+    s.t(tx, "Wake Forest University Football (ACC)", "org"); s.y += 24
+    s.t(tx, "Student Manager, then Defensive Student Assistant", "v b"); s.y += 22
+    s.t(tx, "Winston-Salem, NC  |  August 2023 to January 2026", "mu"); s.y += 24
+    for ln in wrap("Signaled the defensive play calls from the sideline in every game and practice of the 2025 season.", int((W - X0 - tx) / CW)):
+        s.t(tx, ln); s.y += LH
+    s.y = max(s.y, D.bottom + 8) + 14
 
     # ---------------- projects
-    s = new("06_projects", "Academic Projects: Reynolds Railway Winston-Salem Streetcar Study, McPherson Road Stormwater and Corridor Redesign, Engineering Coursework and Presentations.", "https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G")
-    s.label("ACADEMIC PROJECTS"); s.md += ["## Academic Projects", ""]
+    s = new("06_projects", "Academic Projects: Reynolds Railway Winston-Salem Streetcar Study, McPherson Road Stormwater and Corridor Redesign, EGR 332 Structural Engineering coursework.", "https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G")
+    s.label("ACADEMIC PROJECTS")
     fl(s, "R", art_reynolds(t, th), [
       ("sub", "Reynolds Railway: Winston-Salem Streetcar Study"), ("mu", "Senior capstone, team of four  |  Fall 2026"),
-      ("p", "For my senior capstone, my team of four is studying the feasibility of a five-station electric streetcar network linking Wake Forest's campuses, the Innovation Quarter, and healthcare hubs, with the City of Winston-Salem's Department of Transportation as our primary stakeholder. The project answers a transit system that only 1.3% of residents currently use."),
-      ("b", "Built the traffic workbook and analyzed six University Parkway segments (4,212 m) with NCDOT counts."),
-      ("b", "Found the busiest block at V/C 0.69 today, 1.38 with a lane removed, and 0.71 with the 2045 streetcar, so it can share the road."),
-      ("b", "Proposed a five-way intersection redesign; led outreach and the schedule."),
+      ("p", "Studying the feasibility of a five-station electric streetcar network, with the City of Winston-Salem's Department of Transportation as our primary stakeholder."),
+      ("b", "Analyzed six University Parkway segments (4,212 m) with NCDOT counts."),
+      ("b", "Busiest block at V/C 0.69 today, 1.38 with a lane removed, and 0.71 with the 2045 streetcar."),
       ])
     B = fx_pix(make_pix("swale", 110, 3, th, crop=(85, 270, 1710, 940), colors=12, sat=1.15))
     fl(s, "L", fx_layers(B, split_random(B.img, 14, seed=5), step=0.08, fade=0.2), [
-      ("sub", "McPherson Road Stormwater and Corridor Redesign"), ("mu", "EGR 319 Environmental Engineering, team project  |  April 2026"),
-      ("b", "Sampled three stormwater points: phosphorus at about 100 to 430 times and nitrate at about 8 to 23 times the limits used"),
-      ("b", "Chose a one-way conversion from those results to cut emissions and free a lane for a sidewalk and a 4 to 5-ft bioswale that filters runoff"),
-      ("b", "Co-prepared the plan overview and presented the problem statement, site walkthrough, and soil quality to our class"),
+      ("sub", "McPherson Road Stormwater and Corridor Redesign"), ("mu", "EGR 319 Environmental Engineering  |  April 2026"),
+      ("p", "Sampled three stormwater points: phosphorus at about 100 to 430 times and nitrate at about 8 to 23 times the limits used."),
+      ("b", "Chose a one-way conversion to free a lane for a sidewalk and a 4 to 5-ft bioswale that filters runoff."),
       ])
     fl(s, "R", art_truss(t, th), [
-      ("sub", "Engineering Coursework and Presentations"), ("mu", "EGR 332 Structural Engineering  |  2025 to 2026"),
-      ("b", "Built a four-sheet Excel calculator that sizes sawn lumber beams to NDS 2018 and ASCE 7-22 from 71 design values."),
-      ("b", "Checked a 12 x 24 in reinforced concrete beam with three #9 bars: 256.2 kip-ft capacity over 220.0 kip-ft demand."),
-      ("b", "Calculated ASCE 7 wind loads on Tribble Hall, a Wake Forest campus building."),
-      ("b", "Modeled trusses and indeterminate frames in RISA-3D across multiple course projects, calculating the ASCE 7 dead, live, and wind loads applied to each."),
-      ("b", "Final project: researching digital twins built from UAV and LiDAR scans, with NYPA's iSOC as the case study."),
-      ("b", "Presentations: How NYPA Shaped My Goals (Summer 2025); switchgear procurement intern capstone (ARCO/Murray, Summer 2026); Reynolds Railway design reviews and stakeholder presentation (Fall 2026)."),
+      ("sub", "Engineering Coursework"), ("mu", "EGR 332 Structural Engineering  |  2025 to 2026"),
+      ("p", "Modeled trusses and indeterminate frames in RISA-3D, calculating the ASCE 7 dead, live, and wind loads applied to each."),
+      ("b", "Built a four-sheet Excel calculator that sizes sawn lumber beams to NDS 2018 and ASCE 7-22."),
+      ("b", "Checked a 12 x 24 in reinforced concrete beam: 256.2 kip-ft capacity over 220.0 kip-ft demand."),
       ])
 
-    # ---------------- skills + courses
-    s = new("07_skills_courses", "Skills, certifications and courses.")
-    s.label("SKILLS"); s.md += ["## Skills", ""]
-    sk = [("Data and modeling", "Python, MATLAB, RStudio, Microsoft Excel (cost leveling, lifecycle and risk modeling)"), ("Engineering and BIM", "STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow"), ("Construction management", "Procore, Bluebeam Revu, Microsoft Project"), ("Reality capture", "Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry"), ("Certifications", "Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI Fluency")]
-    for k, v in sk:
-        s.t(X0, f'<tspan class="k">{E(k)}:</tspan>', raw=True); s.y += LH
-        for ln in wrap(v, FULL - 2): s.t(X0 + 2*CW, ln, "v"); s.y += LH
-        s.y += 6; s.md.append(f"- **{k}:** {v}")
-    s.md.append(""); s.y += 14
-    s.label("COURSES"); s.md += ["## Courses", ""]
-    cs = [("EGR 111","Introduction to Engineering: Thinking and Practice"),("EGR 112","Introduction to Engineering Measurement and Analysis"),("EGR 211","Materials and Mechanics"),("EGR 212","Transport Phenomena"),("EGR 213","Mechanical Computer Aided Design I"),("EGR 311","Control Systems and Instrumentation"),("EGR 312","Computational Modeling in Engineering"),("EGR 313","Capstone Design I"),("EGR 314","Capstone Design II (in progress)"),("EGR 315","Capstone Design III (Spring 2027)"),("EGR 319","Environmental Engineering"),("EGR 332","Structural Engineering (in progress)"),("EGR 355","Engineering Economics"),("EGR 381","Engineering Research (in progress)")]
-    s.kv(cs, kw=10); s.md += [f"- **{c}** {n}" for c, n in cs] + [""]
-    mm = "Math minor: Calculus I and II, Multivariable Calculus, Linear Algebra, Differential Equations, Multivariable Analysis, Mathematics and Social Justice, Statistics"
-    for i, ln in enumerate(wrap(mm, FULL)): s.t(X0, ln, "k" if False else ""); s.y += LH
-    s.md += [mm.replace("Math minor:", "**Math minor:**"), ""]
-    s.y += 16
+    # ---------------- skills
+    s = new("07_skills", "Skills. Data and modeling: Python, MATLAB, RStudio, Microsoft Excel. Construction management: Procore, Bluebeam Revu, Microsoft Project. Engineering and BIM: STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow. Reality capture: Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry. Certifications: Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI Fluency.")
+    s.label("SKILLS")
+    s.y += 6
+    skills_grid(s, t, th)
+    s.y += 8
     s.t(X0, "zechbd23@wfu.edu  |  linkedin.com/in/benjamin-zechman  |  github.com/benzechman  |  Winston-Salem, NC", "mu"); s.y += 34
-    s.md += ["[zechbd23@wfu.edu](mailto:zechbd23@wfu.edu) | [linkedin.com/in/benjamin-zechman](https://www.linkedin.com/in/benjamin-zechman) | [github.com/benzechman](https://github.com/benzechman) | Winston-Salem, NC", ""]
     s.t(X0, '<tspan class="g b">ben@zechman</tspan><tspan class="mu">:~$ </tspan><tspan class="cur">&#9608;</tspan>', raw=True); s.y += 10
     return S
 
@@ -1209,4 +1355,5 @@ for th, t in THEMES.items():
 print("total px", off, "fold", FOLD[0], "seconds", round(T(off), 1))
 import json
 write("meta.json", json.dumps(meta)); write("cta.json", json.dumps(cta_meta))
-write("full.md", "\n".join(l for sec in secs for l in sec.md))
+# the collapsed full written version is the CV itself (tools/cv.md, without the courses list)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cv.md"), encoding="utf-8") as fh: write("full.md", fh.read())
