@@ -446,16 +446,101 @@ def caption(A, labels, cls="sm"):
 def fx_pix(P):
     """Wrap a make_pix result so a treatment can be applied to it."""
     A = fx_art(P.img.width, P.img.height, P.scale, P.img, P.mask); return A
-def art_gateway(t, th):
-    # his own photo of the finished shell warehouse at TLP Gateway 65, as a one-bit dither with moving grain
-    src, n = "arco/gateway65_warehouse_interior_2026-06-02.jpg", 8
-    if have(src):
-        tn = tone(src, 160, crop=(0, 250, 2400, 1700), gamma=0.95 if th == "light" else 1.2, eq=0.6, sharp=160)
-        d = density(tn, th, fade=0.12); H, Wd = d.shape
-        frames = [mono_img(fs_dither(d, ripple(Wd, H, i / n)), t["ink"]) for i in range(n)]
-    else:
-        frames = frozen("gateway", th, n); Wd, H = frames[0].size
-    return fx_grain(fx_art(Wd, H, 2, frames[0]), frames)
+# ---------------- TLP Gateway 65: drawn, not photographed. A logistics warehouse in isometric pixel art
+# (dock doors, trailers at the docks, a tractor) with a punch-list clipboard whose boxes get checked.
+TLP = {
+ "light": dict(ol="#3b4048", roof="#eef0f2", roofl="#d5d9de", wallA="#e4ddcf", wallB="#c3baa8", band="#2f6db5", bandB="#24548c",
+               win="#5f8fc4", glass="#8cc4ee", glassd="#5b9bd5", door="#6b7480", doorl="#8a939e", pit="#2b2f36",
+               lamp="#f2c94c", asph="#8d949c", stripe="#f6d365", grass="#8bc34a", tree="#4f9a3a", treed="#3a7a2b", trunk="#7a5230",
+               tr1="#f7f8fa", tr2="#dfe3e8", tr3="#c4cad1", wheel="#2b2f36", cab="#d93025", cabd="#a52714", glassc="#bfe0f7",
+               unit="#aab1b9", unitd="#8a929b", board="#b07a3c", boardd="#8a5c28", paper="#ffffff", line="#b8bfc7",
+               clip="#9aa1a9", clipd="#6e767f", chk="#1e8e3e", box="#5f6b77"),
+}
+TLP["dark"] = dict(TLP["light"], ol="#0b0f14")
+class Iso:
+    """Isometric pixel canvas: x runs right and down, y runs left and down, z is up (two pixels per unit)."""
+    def __init__(s, w, h, ox, oy):
+        s.im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); s.d = ImageDraw.Draw(s.im); s.ox, s.oy = ox, oy
+    def P(s, x, y, z=0): return (s.ox + 2 * x - 2 * y, s.oy + x + y - 2 * z)
+    def poly(s, pts, fill, ol=None):
+        s.d.polygon([s.P(*p) for p in pts], fill=hexrgb(fill) + (255,), outline=(hexrgb(ol) + (255,)) if ol else None)
+    def line(s, a, b, c): s.d.line([s.P(*a), s.P(*b)], fill=hexrgb(c) + (255,))
+    def box(s, x0, y0, z0, x1, y1, z1, top, front, side, ol=None):
+        s.poly([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], top, ol)
+        s.poly([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], front, ol)
+        s.poly([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], side, ol)
+    def flat(s, x, y, w, h, fill, ol=None):
+        s.d.rectangle([x, y, x + w - 1, y + h - 1], fill=hexrgb(fill) + (255,), outline=(hexrgb(ol) + (255,)) if ol else None)
+    def px(s, x, y, c): s.d.point((x, y), fill=hexrgb(c) + (255,))
+def tlp_stages(th):
+    """The drawing in build order: ground, building, dock doors, trailers, trees, clipboard, then one check mark at a time."""
+    C = TLP[th]; L, D, HZ = 46, 20, 11
+    cv = Iso(184, 120, 80, 25); stages = []
+    snap = lambda: stages.append(cv.im.copy())
+    cv.poly([(-2, -2, 0), (L + 3, -2, 0), (L + 3, D + 18, 0), (-2, D + 18, 0)], C["grass"])
+    cv.poly([(-1, D, 0), (L + 1, D, 0), (L + 1, D + 17, 0), (-1, D + 17, 0)], C["asph"])
+    for i in range(9): cv.line((1 + i * 5.5, D + 7, 0), (1 + i * 5.5, D + 16, 0), C["stripe"])      # trailer stalls
+    snap()
+    cv.box(0, 0, 0, L, D, HZ, C["roof"], C["wallA"], C["wallB"], C["ol"])
+    for k in range(1, 5): cv.line((L * k / 5, 0.6, HZ), (L * k / 5, D - 0.6, HZ), C["roofl"])       # roof seams
+    cv.poly([(0, D, HZ - 1.6), (L, D, HZ - 1.6), (L, D, HZ - 1.0), (0, D, HZ - 1.0)], C["band"])
+    cv.poly([(L, 0, HZ - 1.6), (L, D, HZ - 1.6), (L, D, HZ - 1.0), (L, 0, HZ - 1.0)], C["bandB"])
+    for i in range(9): cv.line((5 * i + 5, D, 0.2), (5 * i + 5, D, HZ - 1.8), C["wallB"])           # tilt-up panel joints
+    for i in range(8):                                                                               # clerestory windows
+        x = 1.7 + i * 5.5; cv.poly([(x, D, HZ - 3.2), (x + 2.6, D, HZ - 3.2), (x + 2.6, D, HZ - 2.4), (x, D, HZ - 2.4)], C["win"])
+    cv.poly([(L, D - 9, 0), (L, D - 1, 0), (L, D - 1, HZ - 2.2), (L, D - 9, HZ - 2.2)], C["glassd"])  # office storefront
+    for yy in range(0, 8, 2):
+        cv.poly([(L, D - 8.6 + yy, 0.4), (L, D - 7.6 + yy, 0.4), (L, D - 7.6 + yy, HZ - 2.6), (L, D - 8.6 + yy, HZ - 2.6)], C["glass"])
+    for ux, uy in ((9, 5), (22, 11), (34, 6)): cv.box(ux, uy, HZ, ux + 3, uy + 2, HZ + 1, C["unit"], C["unit"], C["unitd"])
+    snap()
+    doors = [1.5 + i * 5.5 for i in range(8)]
+    for x in doors:                                                                                  # dock doors, pits, lights
+        cv.poly([(x, D, 0), (x + 3, D, 0), (x + 3, D, 1.0), (x, D, 1.0)], C["pit"])
+        cv.poly([(x, D, 1.0), (x + 3, D, 1.0), (x + 3, D, 4.4), (x, D, 4.4)], C["door"])
+        for z in (1.8, 2.6, 3.4): cv.line((x + 0.3, D, z), (x + 2.7, D, z), C["doorl"])
+        cv.px(*cv.P(x + 3.6, D, 4.6), C["lamp"])
+    snap()
+    for i, x in enumerate([doors[1], doors[2], doors[4], doors[5], doors[7]]):                     # trailers at the docks
+        y0, y1 = D + 0.3, D + 12.5
+        cv.box(x - 0.2, y0, 1.0, x + 3.2, y1, 5.6, C["tr1"], C["tr2"], C["tr3"], C["ol"])
+        for wy in (y0 + 1.5, y0 + 3.2, y1 - 1.5):
+            p = cv.P(x + 3.2, wy, 0.6); cv.flat(p[0] - 1, p[1] - 1, 2, 2, C["wheel"])
+        if i == 2:                                                                                   # one still on its tractor
+            cv.box(x - 0.1, y1 + 0.2, 0.6, x + 3.1, y1 + 4.4, 4.6, C["cab"], C["cab"], C["cabd"], C["ol"])
+            cv.poly([(x + 0.3, y1 + 4.4, 2.8), (x + 2.7, y1 + 4.4, 2.8), (x + 2.7, y1 + 4.4, 4.2), (x + 0.3, y1 + 4.4, 4.2)], C["glassc"])
+            for wy in (y1 + 1.0, y1 + 3.6):
+                p = cv.P(x + 3.1, wy, 0.4); cv.flat(p[0] - 1, p[1] - 1, 2, 2, C["wheel"])
+    snap()
+    for tx, ty in ((L + 2, 0), (L + 2, 5), (-1, D + 16)):
+        p = cv.P(tx, ty, 0); cv.flat(p[0], p[1] - 3, 1, 3, C["trunk"])
+        cv.d.ellipse([p[0] - 4, p[1] - 10, p[0] + 4, p[1] - 3], fill=hexrgb(C["tree"]) + (255,))
+        cv.d.ellipse([p[0] - 2, p[1] - 8, p[0] + 3, p[1] - 4], fill=hexrgb(C["treed"]) + (255,))
+    snap()
+    bx, by = 150, 72                                                                                 # the punch list
+    cv.flat(bx, by, 30, 40, C["board"], C["boardd"]); cv.flat(bx + 3, by + 5, 24, 32, C["paper"], C["line"])
+    cv.flat(bx + 9, by - 2, 12, 6, C["clip"], C["clipd"])
+    rows = [by + 10 + 7 * k for k in range(4)]
+    for ry in rows: cv.flat(bx + 6, ry, 5, 5, C["paper"], C["box"]); cv.flat(bx + 13, ry + 2, 11, 1, C["line"])
+    snap()
+    for ry in rows:
+        for dx, dy in ((0, 2), (1, 3), (2, 4), (3, 3), (4, 2), (5, 1), (6, 0), (1, 2), (2, 3), (3, 2), (4, 1), (5, 0)):
+            cv.px(bx + 6 + dx, ry - 1 + dy, C["chk"])
+        snap()
+    if th == "dark":    # a little less glare on the dark page
+        for i, im in enumerate(stages):
+            a = np.asarray(im).astype(float); a[..., :3] *= 0.9; stages[i] = Image.fromarray(a.astype(np.uint8))
+    return stages
+def diff_layers(stages):
+    """Layer i holds only the pixels stage i changed, so stacking the layers in order rebuilds the last stage."""
+    out, prev = [], np.zeros_like(np.asarray(stages[0]))
+    for im in stages:
+        a = np.asarray(im); ch = (a != prev).any(-1); b = a.copy(); b[..., 3] = np.where(ch, a[..., 3], 0)
+        out.append(Image.fromarray(b)); prev = a
+    return out
+def art_tlp(t, th, scale=2):
+    st = tlp_stages(th); img = st[-1]; mask = np.asarray(img)[..., 3] > 0
+    A = fx_art(img.width, img.height, scale, img, mask); A.envelope = True
+    return fx_layers(A, diff_layers(st), step=0.14, fade=0.14)
 def art_bollards(t, th):
     # drawn, not photographed: three steel pipe bollards, one per procurement method named on the CV
     P = Plot(110, 50); G, K, M = t["gold"], t["ink"], t["mut"]; gy = 34
@@ -735,34 +820,81 @@ def art_nypa(t, th, wpx, scale, mark_only=False):
     mask = cov > 0.45
     return pix_art(quant(small, mask, 3), mask, scale)
 
-WATER = {"light": "#1f6feb", "dark": "#58a6ff"}
-def art_drainage(t, th, wpx=170, scale=2):
-    # a township road and stream map from his McCarthy work (a PennDOT base map he used as a working MS4 outfall map),
-    # redrawn as two-colour pixel art: roads in grey, streams in blue. Labels are dropped (small marks are removed).
+# Google Maps style colours: pale land, white roads with a grey casing, yellow major roads, blue streams, a red pin.
+# The dark set follows the Google Maps night style, a little brighter so thin lines read on the dark page.
+MAPC = {"light": dict(land="#efe9dc", edge="#d3cbb9", case="#c4bcab", road="#ffffff", mcase="#d9d2c3", minor="#faf8f3",
+                      jcase="#d99a2b", major="#fcd35f", water="#4f93d6", pin="#ea4335", pinb="#a50e0e", dot="#ffffff"),
+        "dark":  dict(land="#242f3e", edge="#3a4658", case="#151b25", road="#5a6a80", mcase="#1a212c", minor="#3e4a5a",
+                      jcase="#3b2f1c", major="#b39556", water="#4a8ad8", pin="#ea4335", pinb="#7a0b0b", dot="#242f3e")}
+PIN = ["..XXX..", ".XXXXX.", "XXXoXXX", "XXoooXX", "XXXoXXX", ".XXXXX.", "..XXX..", "..XXX..", "...X..."]
+def long_parts(m, L=70):
+    """Keep connected marks longer than L source pixels: roads and streams are long, lettering is not."""
+    lab, n = NDI.label(m, np.ones((3, 3))); keep = np.zeros(n + 1, bool)
+    for i, sl in enumerate(NDI.find_objects(lab)):
+        if max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) > L: keep[i + 1] = True
+    return keep[lab]
+def _shift(a, dy, dx):
+    out = np.zeros_like(a); H, Wd = a.shape
+    out[max(dy, 0):H + min(dy, 0), max(dx, 0):Wd + min(dx, 0)] = a[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):Wd + min(-dx, 0)]
+    return out
+def map_layers(wpx):
+    """Road, major road, private road and stream masks on the cell grid, from the township map he worked from."""
     src = "mccarthy/lower_pottsgrove_ms4_outfall_map_150dpi.png"
     a = np.asarray(open_src(src, (1100, 1300, 2950, 2650)).convert("RGB")).astype(float)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    dark = a.mean(-1) < 110
-    lab, n = NDI.label(dark, np.ones((3, 3)))
-    keep = np.zeros(n + 1, bool)
-    for i, sl in enumerate(NDI.find_objects(lab)):
-        if max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) > 70: keep[i + 1] = True   # roads are long, lettering is not
-    road = keep[lab]
-    water = NDI.binary_dilation((b > r + 50) & (g > r + 30), iterations=2)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]; lum = a.mean(-1)
+    road = long_parts(lum < 110)                                                    # black road lines, lettering dropped
+    minor = long_parts((lum > 140) & (lum < 215) & (np.abs(r - b) < 12) & ~NDI.binary_dilation(road, iterations=2))   # grey private roads
+    between = np.zeros_like(road)                                                   # the white strip inside a double-line (state) road
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        p = np.zeros_like(road); q = np.zeros_like(road)
+        for k in range(1, 6): p |= _shift(road, k * dy, k * dx); q |= _shift(road, -k * dy, -k * dx)
+        between |= p & q
+    core = long_parts(NDI.binary_opening(between & ~road, np.ones((2, 2))), 100)
+    major = NDI.binary_dilation(core, iterations=3) & (road | between)
+    water = long_parts((b > r + 50) & (g > r + 30), 90)                             # streams; their cyan names are short marks
     H, Wd = road.shape; hpx = int(round(wpx * H / Wd))
     pool = lambda m: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((wpx, hpx), Image.BOX)).astype(float) / 255
-    R = pool(road) > 0.06; Wt = (pool(water) > 0.05) & ~R
-    frame = soft_frame(hpx, wpx, 9)
-    R, Wt = R & frame, Wt & frame
-    rc, wc = hexrgb(t["mut"]), hexrgb(WATER[th])
-    def img(rm, wm):
-        arr = np.zeros((hpx, wpx, 4), np.uint8); arr[rm] = rc + (255,); arr[wm] = wc + (255,); return Image.fromarray(arr)
-    rs = np.random.RandomState(4).randint(0, 8, (hpx, wpx))
-    layers = [img(R & (rs == i), np.zeros_like(Wt)) for i in range(8)]                  # roads dissolve in
-    band = np.arange(hpx)[:, None] * np.ones((1, wpx), int) * 10 // hpx
-    layers += [img(np.zeros_like(R), Wt & (band == i)) for i in range(10)]              # then the streams run top to bottom
-    A = fx_art(wpx, hpx, scale, img(R, Wt), R | Wt); A.envelope = True
-    return fx_layers(A, layers, step=0.07, fade=0.12)
+    MJ = pool(major) > 0.12; R = (pool(road) > 0.07) & ~MJ
+    MI = (pool(minor) > 0.07) & ~R & ~MJ; WT = pool(water) > 0.05
+    return MJ, R, MI, WT
+def round_card(H, Wd, rad):
+    yy, xx = np.mgrid[0:H, 0:Wd]
+    cx = np.clip(xx, rad, Wd - 1 - rad); cy = np.clip(yy, rad, H - 1 - rad)
+    return np.hypot(xx - cx, yy - cy) <= rad
+def map_stages(th, wpx=184):
+    """The map in build order: land, streams, roads, major roads, pin. Each stage is one finished image."""
+    P = MAPC[th]; MJ, R, MI, WT = map_layers(wpx); hpx, wpx = R.shape
+    card = round_card(hpx, wpx, 6); inner = card & NDI.binary_erosion(card, iterations=1)
+    def lay(parts):
+        arr = np.zeros((hpx, wpx, 4), np.uint8)
+        for m, c in parts: arr[m & inner] = hexrgb(c) + (255,)
+        return Image.fromarray(arr)
+    land = np.zeros((hpx, wpx, 4), np.uint8); land[card] = hexrgb(P["edge"]) + (255,); land[inner] = hexrgb(P["land"]) + (255,)
+    allr = R | MI | MJ; mj = NDI.binary_dilation(MJ)
+    roads = lay([(NDI.binary_dilation(MI) & ~allr, P["mcase"]), (MI, P["minor"]), (NDI.binary_dilation(R) & ~allr, P["case"]), (R, P["road"])])
+    majors = lay([(NDI.binary_dilation(mj) & ~mj, P["jcase"]), (mj, P["major"])])
+    pin = np.zeros((hpx, wpx, 4), np.uint8); px0, py0 = round(1125 / 1850 * wpx) - 3, round(525 / 1350 * hpx) - 8   # tip on the crossing of two state roads
+    for j, row in enumerate(PIN):
+        for i, ch in enumerate(row):
+            if ch == ".": continue
+            edge = any(not (0 <= j + dj < len(PIN) and 0 <= i + di < len(row)) or PIN[j + dj][i + di] == "." for dj, di in ((0, 1), (0, -1), (1, 0), (-1, 0)))
+            pin[py0 + j, px0 + i] = hexrgb(P["dot"] if ch == "o" else P["pinb"] if edge else P["pin"]) + (255,)
+    return [Image.fromarray(land), lay([(WT, P["water"])]), roads, majors, Image.fromarray(pin)]
+def flatten(layers):
+    out = Image.new("RGBA", layers[0].size, (0, 0, 0, 0))
+    for l in layers: out.alpha_composite(l)
+    return out
+def art_drainage(t, th, wpx=184, scale=2):
+    # a township road and stream map from his McCarthy work (a PennDOT base map he used as a working MS4 outfall map),
+    # redrawn as a Google Maps style pixel map: land, white roads, yellow state roads, blue streams. No labels or outfall IDs
+    # survive: lettering is dropped as short marks before the map is pooled onto the cell grid.
+    land, water, roads, majors, pin = map_stages(th, wpx)
+    img = flatten([land, water, roads, majors, pin]); mask = np.asarray(img)[..., 3] > 0; hpx = img.height
+    band = np.arange(hpx)[:, None] * np.ones((1, wpx), int) * 6 // hpx
+    def keep(im, m): a = np.asarray(im).copy(); a[..., 3] = np.where(m, a[..., 3], 0); return Image.fromarray(a)
+    layers = [land] + [keep(water, band == i) for i in range(6)] + split_random(roads, 6, seed=4) + split_random(majors, 3, seed=6) + [pin]
+    A = fx_art(wpx, hpx, scale, img, mask); A.envelope = True
+    return fx_layers(A, layers, step=0.09, fade=0.14)
 
 def lum_of(c):
     v = [x / 255 for x in hexrgb(c)]; v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
@@ -792,50 +924,6 @@ def logo_mark(t, th, mark, x, y, size):
     fs = {1: 20, 2: 17, 3: 14.5, 4: 12.5}[len(mark)]
     return (f'<rect x="{x+1:.1f}" y="{y+1:.1f}" width="{size-2}" height="{size-2}" rx="7" fill="none" stroke="{t["gold"]}" stroke-width="1.6"/>'
             f'<text class="mono" x="{x+size/2:.1f}" y="{y+size/2+fs*0.36:.1f}" text-anchor="middle" style="font-size:{fs}px">{E(mark)}</text>')
-
-def numbers(sec, t):
-    """By the numbers: CV figures, each tied to its role. Each figure counts up through a few frames, then holds;
-    the finished figure is the resting state (transient frames are hidden unless their animation is running)."""
-    GOLD = t["gold"]
-    cells = [
-      ("CLAYTON LAB", "9 of 9", ["1 of 9", "3 of 9", "5 of 9", "7 of 9"], "members matched, on 4 of 5 point clouds"),
-      ("CLAYTON LAB", "<0.7%", ["<4.0%", "<2.0%", "<1.2%"], "median length error"),
-      ("CLAYTON LAB", "~7.6x", ["~1.0x", "~2.5x", "~4.4x", "~6.1x"], "entry-level LiDAR drone vs. likely camera kit"),
-      ("ARCO/MURRAY", "$1.4M", ["$0.2M", "$0.5M", "$0.9M", "$1.2M"], "buyout across 7 trades"),
-      ("ARCO/MURRAY", "~$200k", ["~$40k", "~$90k", "~$140k", "~$180k"], "recovered of the gap to the agreed GMP"),
-      ("ARCO/MURRAY", "$5-20k", ["$5k", "$5-10k", "$5-15k"], "potential savings per project, bollard model"),
-      ("NYPA", "hrs>min", ["hrs"], "a reinforcement check, ACI 318 tool"),
-      ("McCARTHY", "85+", ["10", "30", "55", "75"], "hours of surveying"),
-    ]
-    COLS, G, CH = 4, 10, 124
-    cw = (W - 2 * X0 - (COLS - 1) * G) / COLS; NS = 30; ncw = NS * 0.6
-    y0 = sec.y - 6
-    for i, (tag, fin, frames, cap) in enumerate(cells):
-        x = X0 + (i % COLS) * (cw + G); y = y0 + (i // COLS) * (CH + G)
-        d = 0.15 + (i % COLS) * 0.12 + (i // COLS) * 0.2; slot = 0.09
-        o = [f'<rect class="tile" x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{CH}" rx="10"/>',
-             f'<rect x="{x+15:.1f}" y="{y+14:.1f}" width="7" height="7" fill="{GOLD}"/>',
-             f'<text class="yr" x="{x+29:.1f}" y="{y+21.8:.1f}">{E(tag)}</text>']
-        nx, ny = x + 15, y + 60
-        for k, f in enumerate(frames):
-            o.append(f'<text class="nb fx fo" style="animation-delay:@T+{d+k*slot:.2f}@;animation-duration:{slot}s" x="{nx:.1f}" y="{ny:.1f}">{E(f)}</text>')
-        dz = f"animation-delay:@T+{d+len(frames)*slot:.2f}@;animation-duration:.05s"
-        if fin == "hrs>min":     # hours to minutes: the two words with a pixel arrow between them
-            ax = nx + 3 * ncw + 8
-            arrow = "".join(f'<rect x="{ax+dx:.1f}" y="{ny-11+dy:.1f}" width="3" height="3" fill="{GOLD}"/>' for dx, dy in
-                            [(0, 0), (3, 0), (6, 0), (9, 0), (12, 0), (15, 0), (12, -3), (9, -6), (12, 3), (9, 6)])
-            o.append(f'<g class="fx fz" style="{dz}"><text class="nb" x="{nx:.1f}" y="{ny:.1f}">hrs</text>{arrow}'
-                     f'<text class="nb" x="{ax+26:.1f}" y="{ny:.1f}">min</text></g>')
-        else:
-            o.append(f'<text class="nb fx fz" style="{dz}" x="{nx:.1f}" y="{ny:.1f}">{E(fin)}</text>')
-        o.append(f'<rect class="nbar fx" style="animation-delay:@T+{d:.2f}@" x="{nx:.1f}" y="{ny+10:.1f}" width="{cw-30:.1f}" height="3" fill="{GOLD}"/>')
-        lines, _ = wrap_even(cap, int((cw - 30) / (13 * 0.61)))
-        for j, ln in enumerate(lines):
-            o.append(f'<text class="nc" x="{nx:.1f}" y="{ny+33+j*17:.1f}">{E(ln)}</text>')
-        sec.add(y + 1 + i * 0.001, "".join(o))
-    sec.xcss = getattr(sec, "xcss", "") + (f'.nb{{font-size:{NS}px;font-weight:800;fill:{t["ink"]}}}.nc{{font-size:13px;fill:{t["val"]}}}'
-        '.nbar{transform-box:fill-box;transform-origin:0 50%;animation:bar .6s ease-out both}@keyframes bar{from{transform:scaleX(0)}to{transform:none}}')
-    sec.y = y0 + 2 * CH + G + 22
 
 SKILLS = [   # (category, [(name under the tile, mark)]); names and grouping from the CV skills list
  ("Data and modeling", 0, [("Python", "si:python"), ("MATLAB", "MAT"), ("RStudio", "si:rstudioide"), ("Microsoft Excel", "XLS")]),
@@ -1027,6 +1115,18 @@ def tiles(sec, t, th):
       '@media (prefers-reduced-motion:reduce){.pop{animation:none}}')
     sec.y = y0 + TH + 14
 
+REPO = "https://github.com/benzechman/"
+def repo_tag(sec, t, name):
+    """A small boxed marker at the foot of a section whose image links to its repo: gold 'repo >', then the address."""
+    y = sec.y; lab = "repo >"; url = "github.com/benzechman/" + name; fs = 13.0; cw = fs * 0.602
+    w = 14 + len(lab) * cw + 10 + len(url) * cw + 14
+    sec.add(y, f'<g class="l" @D@><rect class="rtag" x="{X0 + 1}" y="{y - 19:.1f}" width="{w:.1f}" height="28" rx="8"/>'
+               f'<text class="rtl" x="{X0 + 15}" y="{y:.1f}">{E(lab)}</text>'
+               f'<text class="rtu" x="{X0 + 15 + len(lab) * cw + 10:.1f}" y="{y:.1f}">{E(url)}</text></g>')
+    sec.xcss = getattr(sec, "xcss", "") + (f'.rtag{{fill:none;stroke:{t["gold"]};stroke-width:1.5}}'
+      f'.rtl{{font-size:{fs}px;font-weight:800;fill:{t["gold"]}}}.rtu{{font-size:{fs}px;font-weight:700;fill:{t["val"]}}}')
+    sec.y = y + 30
+
 def repo_pointer(sec, t, x, wpx, label, url):
     """A boxed pointer line: gold label, then the address, then an arrow that nudges right."""
     y = sec.y; GOLD = t["gold"]
@@ -1124,8 +1224,8 @@ def content(t, th):
         A = Art(); A.ext = []; A.top = 0; A.ch = 1; A.bottom = 0
         flow(s, A, "R", items); s.y -= 26
 
-    # ---------------- hero: name, school, role tiles, then the CV figures
-    s = new("01_hero", "Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics. 2025 to present: Clayton Lab, Undergraduate Researcher. 2026: ARCO/Murray, Project Management Intern, Industrial Team. 2025: New York Power Authority, Civil/Structural Engineering Developmental Intern. 2024: McCarthy Engineering, Civil Engineering Intern. 2023 to 2026: Wake Forest Football, Student Manager, then Defensive Student Assistant. By the numbers: Clayton Lab, 9 of 9 members matched on four of five point clouds, median length error under 0.7%, an entry-level LiDAR drone system costs about 7.6 times the likely camera kit. ARCO/Murray, $1.4M buyout across 7 trades, about $200k recovered of the gap to the agreed GMP, $5 to 20k potential savings per project from the bollard model. NYPA, a reinforcement check cut from hours to minutes. McCarthy, over 85 hours of surveying.")
+    # ---------------- hero: name, school, role tiles
+    s = new("01_hero", "Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics. Spring 2027. Larry D. Smith Scholarship, all four years. Dean's List, all six semesters. 3.53 cumulative GPA, 3.81 GPA in Engineering. 2025 to present: Clayton Lab, Undergraduate Researcher. 2026: ARCO/Murray, Project Management Intern, Industrial Team. 2025: New York Power Authority, Civil/Structural Engineering Developmental Intern. 2024: McCarthy Engineering, Civil Engineering Intern. 2023 to 2026: Wake Forest Football, Student Manager, then Defensive Student Assistant.")
     s.y = 52; s.t(X0, "BENJAMIN D. ZECHMAN", "name"); s.y += 38
     A = make_mono("seal", 72, 2, t["gold"])
     place_pix(s, A, W - X0 - A.w - 2, 4, grow=0.7)
@@ -1133,11 +1233,9 @@ def content(t, th):
     s.t(X0, "B.S. in Engineering, Civil & Environmental Concentration", "v b"); s.y += 24
     s.t(X0, "Minor in Mathematics", "v b"); s.y += 30
     s.t(X0, "Spring 2027  |  Larry D. Smith Scholarship, all four years", "mu"); s.y += 22
-    s.t(X0, "Dean's List, all six semesters  |  3.81 GPA in Engineering", "mu"); s.y += 34
+    s.t(X0, "Dean's List, all six semesters  |  3.53 cumulative GPA  |  3.81 GPA in Engineering", "mu"); s.y += 34
     s.y = max(s.y, A.bottom + 22)
     tiles(s, t, th)
-    s.y += 8; s.label("BY THE NUMBERS")
-    numbers(s, t)
 
     # ---------------- research
     s = new("02_research", "Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, Winston-Salem, NC, August 2025 to present. A UAV-based structural measurement pipeline in five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with point cloud scans of a water tower and a highway overpass. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement", "https://github.com/benzechman/uav-photogrammetry-structural-measurement")
@@ -1156,7 +1254,7 @@ def content(t, th):
     s.y = max(s.y, TW_.bottom) + 18
 
     # ---------------- ARCO/Murray
-    s = new("03_arco", "Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Three projects in one summer, from buyout to closeout: Alliance Plainfield trade buyout, TLP Gateway 65 closeout, a bollard cost calculator and dewatering comparison sheets. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a dithered photo of the TLP Gateway 65 warehouse interior and a drawing of three steel pipe bollards.")
+    s = new("03_arco", "Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Three projects in one summer, from buyout to closeout: Alliance Plainfield trade buyout, TLP Gateway 65 closeout, a bollard cost calculator and dewatering comparison sheets. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a pixel drawing of a logistics warehouse with trailers at its dock doors and a checked punch list, and a drawing of three steel pipe bollards. Repo: github.com/benzechman/arco-murray-pm-internship", REPO + "arco-murray-pm-internship")
     s.label("PROFESSIONAL EXPERIENCE")
     hdr(s, "ARCO/Murray National Construction (Design-Build)", "Project Management Intern, Industrial Team", "Chicago, IL  |  May 2026 to August 2026", art_logo(t, th), gap=30)
     s.t(X0, "Three projects in one summer, from buyout to closeout.", ""); s.y += 34
@@ -1166,7 +1264,7 @@ def content(t, th):
       ("b", "Contacted 4 viable subcontractors per package; leveled bids over a 6-day review period."),
       ("b", "Value engineering options recovered about $200k of the gap to the agreed GMP."),
       ])
-    fl(s, "R", art_gateway(t, th), [
+    fl(s, "R", art_tlp(t, th), [
       ("sub", "TLP Gateway 65: Closeout"), ("mu", "Two 210k SF logistics centers, Merrillville, IN"),
       ("p", "Took on the punch list and carried the project through to its substantial completion date."),
       ("b", "Coordinated outstanding work to closure across 6+ subcontractors."),
@@ -1178,10 +1276,10 @@ def content(t, th):
       ])
     plain(s, [("sub", "Dewatering and Cost Comparison Sheets"), ("mu", "Vendor comparison model, Port Hendry"),
       ("p", "A 14-version model that normalizes two dewatering vendors onto one adjustable scenario and picks the cheaper vendor.")])
-    s.y += 22
+    s.y += 34; repo_tag(s, t, "arco-murray-pm-internship")
 
     # ---------------- NYPA
-    s = new("04_nypa", "Professional Experience: New York Power Authority (NYPA), Civil/Structural Engineering Developmental Intern, White Plains, NY, June 2025 to August 2025. Shown with the NYPA logo, a drawing of the three ACI 318 checks, a photo of the Blenheim-Gilboa reservoir and a photo of the dam at Massena.")
+    s = new("04_nypa", "Professional Experience: New York Power Authority (NYPA), Civil/Structural Engineering Developmental Intern, White Plains, NY, June 2025 to August 2025. Shown with the NYPA logo, a drawing of the three ACI 318 checks, a photo of the Blenheim-Gilboa reservoir and a photo of the dam at Massena. Repo: github.com/benzechman/nypa-civil-structural-internship", REPO + "nypa-civil-structural-internship")
     s.y += 10
     hdr(s, "New York Power Authority (NYPA)", "Civil/Structural Engineering Developmental Intern", "White Plains, NY  |  June 2025 to August 2025", art_nypa(t, th, 124, 2))
     fl(s, "R", art_aci(t, th), [
@@ -1199,18 +1297,24 @@ def content(t, th):
       ("p", "Visited the Mine Kill Boat Launch, the Niagara Bridge project, and St. Lawrence in Massena."),
       ("b", "Tagged defects in Inspector 5 drone data for the St. Lawrence-FDR Power Project eel ladder, then wrote repair narratives that contractors could execute."),
       ])
+    s.y += 8; repo_tag(s, t, "nypa-civil-structural-internship"); s.y -= 6
 
-    # ---------------- McCarthy + football
-    s = new("05_mccarthy_football", "Professional Experience: McCarthy Engineering Associates, Inc., Civil Engineering Intern, Reading, PA, May 2024 to August 2024. Shown with the McCarthy logo and a pixel drawing of a township road and stream map. Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, Winston-Salem, NC, August 2023 to January 2026.")
+    # ---------------- McCarthy
+    s = new("05_mccarthy", "Professional Experience: McCarthy Engineering Associates, Inc., Civil Engineering Intern, Reading, PA, May 2024 to August 2024. Shown with the McCarthy logo and a pixel map of township roads and streams in map colours: pale land, white roads, yellow state roads, blue streams and a red pin. Repo: github.com/benzechman/mccarthy-civil-engineering-internship", REPO + "mccarthy-civil-engineering-internship")
     M = fx_pix(make_pix("mcc", 110, 2, th, crop=(0, 0, 2550, 1017), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten"))
     hdr(s, "McCarthy Engineering Associates, Inc.", "Civil Engineering Intern", "Reading, PA  |  May 2024 to August 2024", fx_layers(M, split_random(M.img, 12), step=0.09, fade=0.2))
+    s.y += 8
     fl(s, "L", art_drainage(t, th), [
       ("p", "Checked stormwater management plans, BMPs, and land development plans against local codes for zoning, erosion control, drainage, and utilities."),
       ("b", "Delineated drainage areas in AutoCAD Civil 3D and modeled runoff in Hydraflow Hydrographs."),
       ("b", "First cost estimate: preliminarily pricing parts of the Stone House Park parking lot in Wyomissing."),
       ("b", "Logged over 85 hours of surveying: as-built, boundary, topographic, and stakeout."),
       ])
-    s.y += 4
+    s.y += 8; repo_tag(s, t, "mccarthy-civil-engineering-internship"); s.y -= 6
+
+    # ---------------- football
+    s = new("06_football", "Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, Winston-Salem, NC, August 2023 to January 2026. Signaled the defensive play calls from the sideline in every game and practice of the 2025 season.")
+    s.y += 2
     D = art_deacon(t, th, scale=1)
     place_fx(s, D, X0, s.y - 18)
     tx = X0 + D.w + 26
@@ -1221,8 +1325,8 @@ def content(t, th):
         s.t(tx, ln); s.y += LH
     s.y = max(s.y, D.bottom + 8) + 14
 
-    # ---------------- projects
-    s = new("06_projects", "Academic Projects: Reynolds Railway Winston-Salem Streetcar Study, McPherson Road Stormwater and Corridor Redesign, EGR 332 Structural Engineering coursework.", "https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G")
+    # ---------------- projects: one section each, so each can carry its own link
+    s = new("07_reynolds", "Academic Projects: Reynolds Railway, Winston-Salem Streetcar Study, senior capstone, team of four, Fall 2026, shown with the Reynolds Railway badge. Links to the Reynolds Railway map.", "https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G")
     s.label("ACADEMIC PROJECTS")
     fl(s, "R", art_reynolds(t, th), [
       ("sub", "Reynolds Railway: Winston-Salem Streetcar Study"), ("mu", "Senior capstone, team of four  |  Fall 2026"),
@@ -1230,21 +1334,27 @@ def content(t, th):
       ("b", "Analyzed six University Parkway segments (4,212 m) with NCDOT counts."),
       ("b", "Busiest block at V/C 0.69 today, 1.38 with a lane removed, and 0.71 with the 2045 streetcar."),
       ])
+    s = new("08_mcpherson", "McPherson Road Stormwater and Corridor Redesign, EGR 319 Environmental Engineering, April 2026, shown with a pixel drawing of the bioswale detail. Repo: github.com/benzechman/mcpherson-road-stormwater", REPO + "mcpherson-road-stormwater")
+    s.y += 4
     B = fx_pix(make_pix("swale", 110, 3, th, crop=(85, 270, 1710, 940), colors=12, sat=1.15))
     fl(s, "L", fx_layers(B, split_random(B.img, 14, seed=5), step=0.08, fade=0.2), [
       ("sub", "McPherson Road Stormwater and Corridor Redesign"), ("mu", "EGR 319 Environmental Engineering  |  April 2026"),
       ("p", "Sampled three stormwater points: phosphorus at about 100 to 430 times and nitrate at about 8 to 23 times the limits used."),
       ("b", "Chose a one-way conversion to free a lane for a sidewalk and a 4 to 5-ft bioswale that filters runoff."),
       ])
+    s.y += 8; repo_tag(s, t, "mcpherson-road-stormwater"); s.y -= 6
+    s = new("09_egr332", "Engineering Coursework, EGR 332 Structural Engineering, 2025 to 2026, shown with a pixel drawing of a loaded truss. Repo: github.com/benzechman/egr-332-structural-coursework", REPO + "egr-332-structural-coursework")
+    s.y += 4
     fl(s, "R", art_truss(t, th), [
       ("sub", "Engineering Coursework"), ("mu", "EGR 332 Structural Engineering  |  2025 to 2026"),
       ("p", "Modeled trusses and indeterminate frames in RISA-3D, calculating the ASCE 7 dead, live, and wind loads applied to each."),
       ("b", "Built a four-sheet Excel calculator that sizes sawn lumber beams to NDS 2018 and ASCE 7-22."),
       ("b", "Checked a 12 x 24 in reinforced concrete beam: 256.2 kip-ft capacity over 220.0 kip-ft demand."),
       ])
+    s.y += 8; repo_tag(s, t, "egr-332-structural-coursework"); s.y -= 6
 
     # ---------------- skills
-    s = new("07_skills", "Skills. Data and modeling: Python, MATLAB, RStudio, Microsoft Excel. Construction management: Procore, Bluebeam Revu, Microsoft Project. Engineering and BIM: STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow. Reality capture: Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry. Certifications: Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI Fluency.")
+    s = new("10_skills", "Skills. Data and modeling: Python, MATLAB, RStudio, Microsoft Excel. Construction management: Procore, Bluebeam Revu, Microsoft Project. Engineering and BIM: STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow. Reality capture: Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry. Certifications: Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI Fluency.")
     s.label("SKILLS")
     s.y += 6
     skills_grid(s, t, th)
@@ -1355,5 +1465,39 @@ for th, t in THEMES.items():
 print("total px", off, "fold", FOLD[0], "seconds", round(T(off), 1))
 import json
 write("meta.json", json.dumps(meta)); write("cta.json", json.dumps(cta_meta))
-# the collapsed full written version is the CV itself (tools/cv.md, without the courses list)
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cv.md"), encoding="utf-8") as fh: write("full.md", fh.read())
+# the collapsed full written version is the CV itself (tools/cv.md, without the courses list), with each
+# experience's repo linked beside its heading
+REPO_HEADINGS = {
+ "### ARCO/Murray National Construction (Design-Build)": "arco-murray-pm-internship",
+ "### New York Power Authority (NYPA)": "nypa-civil-structural-internship",
+ "### McCarthy Engineering Associates, Inc.": "mccarthy-civil-engineering-internship",
+ "**McPherson Road Stormwater and Corridor Redesign**": "mcpherson-road-stormwater",
+ "**Engineering Coursework and Presentations**": "egr-332-structural-coursework",
+}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cv.md"), encoding="utf-8") as fh: cv = fh.read().split("\n")
+for i, ln in enumerate(cv):
+    if ln.rstrip() in REPO_HEADINGS:
+        name = REPO_HEADINGS.pop(ln.rstrip()); cv[i] = ln.rstrip() + f" | [repo: {name}]({REPO}{name})"
+assert not REPO_HEADINGS, f"headings not found in cv.md: {list(REPO_HEADINGS)}"
+write("full.md", "\n".join(cv))
+
+# ---------------- standalone art for the experience repos: static light and dark SVGs, no animation, transparent
+def static_svg(path, img, scale, label):
+    w, h = img.width * scale, img.height * scale
+    write(path, f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{E(label)}">\n'
+                f'<image style="image-rendering:pixelated" x="0" y="0" width="{w}" height="{h}" href="{png_uri(img)}"/>\n</svg>\n')
+if "--art" in sys.argv:
+    ART = sys.argv[sys.argv.index("--art") + 1]; os.makedirs(ART, exist_ok=True)
+    for th, t in THEMES.items():
+        FXN[0] = 0
+        items = [
+          ("tlp_gateway", tlp_stages(th)[-1], 3, "Pixel drawing of a logistics warehouse with dock doors, trailers at the docks and a checked punch list"),
+          ("mccarthy_map", flatten(map_stages(th)), 3, "Pixel map of township roads and streams in map colours, with a red pin"),
+          ("nypa_blenheim_gilboa_reservoir", art_reservoir(t, th).img, 3, "Pixel art of the Blenheim-Gilboa reservoir, from a site-visit photo"),
+          ("nypa_st_lawrence_dam", art_dam(t, th).img, 3, "Pixel art of the dam at Massena, St. Lawrence, from a site-visit photo"),
+          ("logo_arco_murray", art_logo(t, th).img, 2, "ARCO Murray logo, pixel art"),
+          ("logo_nypa", art_nypa(t, th, 124, 2).img, 2, "New York Power Authority logo, pixel art"),
+          ("logo_mccarthy", make_pix("mcc", 110, 2, th, crop=(0, 0, 2550, 1017), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten").img, 2, "McCarthy Engineering logo, pixel art"),
+        ]
+        for name, img, scale, label in items: static_svg(os.path.join(ART, f"{name}_{th}.svg"), img, scale, label)
+    print("art written to", ART)

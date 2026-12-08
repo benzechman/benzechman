@@ -1,8 +1,8 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="page/01_hero_dark.svg"><img alt="Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics. 2025 to present: Clayton Lab, Undergraduate Researcher. 2026: ARCO/Murray, Project Management Intern, Industrial Team. 2025: New York Power Authority, Civil/Structural Engineering Developmental Intern. 2024: McCarthy Engineering, Civil Engineering Intern. 2023 to 2026: Wake Forest Football, Student Manager, then Defensive Student Assistant. By the numbers: Clayton Lab, 9 of 9 members matched on four of five point clouds, median length error under 0.7%, an entry-level LiDAR drone system costs about 7.6 times the likely camera kit. ARCO/Murray, $1.4M buyout across 7 trades, about $200k recovered of the gap to the agreed GMP, $5 to 20k potential savings per project from the bollard model. NYPA, a reinforcement check cut from hours to minutes. McCarthy, over 85 hours of surveying." src="page/01_hero_light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/01_hero_dark.svg"><img alt="Benjamin D. Zechman. Wake Forest University, B.S. in Engineering, Civil and Environmental Concentration, Minor in Mathematics. Spring 2027. Larry D. Smith Scholarship, all four years. Dean's List, all six semesters. 3.53 cumulative GPA, 3.81 GPA in Engineering. 2025 to present: Clayton Lab, Undergraduate Researcher. 2026: ARCO/Murray, Project Management Intern, Industrial Team. 2025: New York Power Authority, Civil/Structural Engineering Developmental Intern. 2024: McCarthy Engineering, Civil Engineering Intern. 2023 to 2026: Wake Forest Football, Student Manager, then Defensive Student Assistant." src="page/01_hero_light.svg" width="100%"></picture>
 
 <a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement"><picture><source media="(prefers-color-scheme: dark)" srcset="page/02_research_dark.svg"><img alt="Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, Winston-Salem, NC, August 2025 to present. A UAV-based structural measurement pipeline in five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with point cloud scans of a water tower and a highway overpass. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement" src="page/02_research_light.svg" width="100%"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="page/03_arco_dark.svg"><img alt="Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Three projects in one summer, from buyout to closeout: Alliance Plainfield trade buyout, TLP Gateway 65 closeout, a bollard cost calculator and dewatering comparison sheets. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a dithered photo of the TLP Gateway 65 warehouse interior and a drawing of three steel pipe bollards." src="page/03_arco_light.svg" width="100%"></picture>
+<a href="https://github.com/benzechman/arco-murray-pm-internship"><picture><source media="(prefers-color-scheme: dark)" srcset="page/03_arco_dark.svg"><img alt="Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Three projects in one summer, from buyout to closeout: Alliance Plainfield trade buyout, TLP Gateway 65 closeout, a bollard cost calculator and dewatering comparison sheets. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a pixel drawing of a logistics warehouse with trailers at its dock doors and a checked punch list, and a drawing of three steel pipe bollards. Repo: github.com/benzechman/arco-murray-pm-internship" src="page/03_arco_light.svg" width="100%"></picture></a>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/benjamin-zechman"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_linkedin_dark.svg"><img alt="LinkedIn" src="page/cta_linkedin_light.svg" height="38"></picture></a>
@@ -12,13 +12,19 @@
   <a href="https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_map_dark.svg"><img alt="Reynolds Railway map" src="page/cta_map_light.svg" height="38"></picture></a>
 </p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="page/04_nypa_dark.svg"><img alt="Professional Experience: New York Power Authority (NYPA), Civil/Structural Engineering Developmental Intern, White Plains, NY, June 2025 to August 2025. Shown with the NYPA logo, a drawing of the three ACI 318 checks, a photo of the Blenheim-Gilboa reservoir and a photo of the dam at Massena." src="page/04_nypa_light.svg" width="100%"></picture>
+<a href="https://github.com/benzechman/nypa-civil-structural-internship"><picture><source media="(prefers-color-scheme: dark)" srcset="page/04_nypa_dark.svg"><img alt="Professional Experience: New York Power Authority (NYPA), Civil/Structural Engineering Developmental Intern, White Plains, NY, June 2025 to August 2025. Shown with the NYPA logo, a drawing of the three ACI 318 checks, a photo of the Blenheim-Gilboa reservoir and a photo of the dam at Massena. Repo: github.com/benzechman/nypa-civil-structural-internship" src="page/04_nypa_light.svg" width="100%"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="page/05_mccarthy_football_dark.svg"><img alt="Professional Experience: McCarthy Engineering Associates, Inc., Civil Engineering Intern, Reading, PA, May 2024 to August 2024. Shown with the McCarthy logo and a pixel drawing of a township road and stream map. Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, Winston-Salem, NC, August 2023 to January 2026." src="page/05_mccarthy_football_light.svg" width="100%"></picture>
+<a href="https://github.com/benzechman/mccarthy-civil-engineering-internship"><picture><source media="(prefers-color-scheme: dark)" srcset="page/05_mccarthy_dark.svg"><img alt="Professional Experience: McCarthy Engineering Associates, Inc., Civil Engineering Intern, Reading, PA, May 2024 to August 2024. Shown with the McCarthy logo and a pixel map of township roads and streams in map colours: pale land, white roads, yellow state roads, blue streams and a red pin. Repo: github.com/benzechman/mccarthy-civil-engineering-internship" src="page/05_mccarthy_light.svg" width="100%"></picture></a>
 
-<a href="https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G"><picture><source media="(prefers-color-scheme: dark)" srcset="page/06_projects_dark.svg"><img alt="Academic Projects: Reynolds Railway Winston-Salem Streetcar Study, McPherson Road Stormwater and Corridor Redesign, EGR 332 Structural Engineering coursework." src="page/06_projects_light.svg" width="100%"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/06_football_dark.svg"><img alt="Wake Forest University Football (ACC), Student Manager, then Defensive Student Assistant, Winston-Salem, NC, August 2023 to January 2026. Signaled the defensive play calls from the sideline in every game and practice of the 2025 season." src="page/06_football_light.svg" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="page/07_skills_dark.svg"><img alt="Skills. Data and modeling: Python, MATLAB, RStudio, Microsoft Excel. Construction management: Procore, Bluebeam Revu, Microsoft Project. Engineering and BIM: STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow. Reality capture: Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry. Certifications: Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI Fluency." src="page/07_skills_light.svg" width="100%"></picture>
+<a href="https://claude.ai/artifact/L5r66M8fBkwAvu2PuxXq3G"><picture><source media="(prefers-color-scheme: dark)" srcset="page/07_reynolds_dark.svg"><img alt="Academic Projects: Reynolds Railway, Winston-Salem Streetcar Study, senior capstone, team of four, Fall 2026, shown with the Reynolds Railway badge. Links to the Reynolds Railway map." src="page/07_reynolds_light.svg" width="100%"></picture></a>
+
+<a href="https://github.com/benzechman/mcpherson-road-stormwater"><picture><source media="(prefers-color-scheme: dark)" srcset="page/08_mcpherson_dark.svg"><img alt="McPherson Road Stormwater and Corridor Redesign, EGR 319 Environmental Engineering, April 2026, shown with a pixel drawing of the bioswale detail. Repo: github.com/benzechman/mcpherson-road-stormwater" src="page/08_mcpherson_light.svg" width="100%"></picture></a>
+
+<a href="https://github.com/benzechman/egr-332-structural-coursework"><picture><source media="(prefers-color-scheme: dark)" srcset="page/09_egr332_dark.svg"><img alt="Engineering Coursework, EGR 332 Structural Engineering, 2025 to 2026, shown with a pixel drawing of a loaded truss. Repo: github.com/benzechman/egr-332-structural-coursework" src="page/09_egr332_light.svg" width="100%"></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="page/10_skills_dark.svg"><img alt="Skills. Data and modeling: Python, MATLAB, RStudio, Microsoft Excel. Construction management: Procore, Bluebeam Revu, Microsoft Project. Engineering and BIM: STAAD.Pro, RISA-3D, Civil 3D, Revit, SOLIDWORKS, Fusion 360, Mathcad, Hydraflow. Reality capture: Flyability Inspector 5 LiDAR, Pix4D, DJI drone photogrammetry. Certifications: Procore Certified Project Manager (3 courses); Anthropic: MCP, Claude API, AI Fluency." src="page/10_skills_light.svg" width="100%"></picture>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/benjamin-zechman">LinkedIn</a> |
@@ -59,7 +65,7 @@ Code, method and results: [github.com/benzechman/uav-photogrammetry-structural-m
 
 ## Professional Experience
 
-### ARCO/Murray National Construction (Design-Build)
+### ARCO/Murray National Construction (Design-Build) | [repo: arco-murray-pm-internship](https://github.com/benzechman/arco-murray-pm-internship)
 
 **Project Management Intern, Industrial Team** | Chicago, IL | May 2026 to August 2026
 
@@ -102,7 +108,7 @@ The project manager I interned under gave me a side assignment to complete throu
 Two dewatering vendors bid the same work in a lump-sum style and in unit rates, so I built a 14-version model that normalizes both onto one adjustable scenario and picks the cheaper vendor for each.
 
 
-### New York Power Authority (NYPA)
+### New York Power Authority (NYPA) | [repo: nypa-civil-structural-internship](https://github.com/benzechman/nypa-civil-structural-internship)
 
 **Civil/Structural Engineering Developmental Intern** | White Plains, NY | June 2025 to August 2025
 
@@ -124,7 +130,7 @@ I had the chance to visit the Mine Kill Boat Launch, the Niagara Bridge project,
 
 - I tagged defects in Inspector 5 drone data for the St. Lawrence-FDR Power Project eel ladder, then wrote repair narratives that contractors could execute, covering the saw-cut, rebar cleaning and passivation, bonding agent, repair mortar, curing, and QC checks.
 
-### McCarthy Engineering Associates, Inc.
+### McCarthy Engineering Associates, Inc. | [repo: mccarthy-civil-engineering-internship](https://github.com/benzechman/mccarthy-civil-engineering-internship)
 
 **Civil Engineering Intern** | Reading, PA | May 2024 to August 2024
 
@@ -156,7 +162,7 @@ For my senior capstone, my team of four is studying the feasibility of a five-st
 - Found the busiest block at V/C 0.69 today, 1.38 with a lane removed, and 0.71 with the 2045 streetcar, so it can share the road.
 - Proposed a five-way intersection redesign; led outreach and the schedule.
 
-**McPherson Road Stormwater and Corridor Redesign**
+**McPherson Road Stormwater and Corridor Redesign** | [repo: mcpherson-road-stormwater](https://github.com/benzechman/mcpherson-road-stormwater)
 
 *EGR 319 Environmental Engineering, team project  |  April 2026*
 
@@ -164,7 +170,7 @@ For my senior capstone, my team of four is studying the feasibility of a five-st
 - Chose a one-way conversion from those results to cut emissions and free a lane for a sidewalk and a 4 to 5-ft bioswale that filters runoff
 - Co-prepared the plan overview and presented the problem statement, site walkthrough, and soil quality to our class
 
-**Engineering Coursework and Presentations**
+**Engineering Coursework and Presentations** | [repo: egr-332-structural-coursework](https://github.com/benzechman/egr-332-structural-coursework)
 
 *EGR 332 Structural Engineering  |  2025 to 2026*
 
