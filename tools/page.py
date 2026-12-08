@@ -478,28 +478,6 @@ def art_aci(t, th):
     labs = ["development length", "lap splice", "hook embedment"]
     A.extra = lambda x, top: "".join(f'<text class="l sm" style="animation-delay:@T+{1.6*y0/64:.2f}@" x="{x + 31*3:.1f}" y="{top + y0*3 + 13:.1f}">{E(l)}</text>' for y0, l in zip(rows, labs))
     return A
-def art_reservoir(t, th):
-    # his own site-visit photo of the Blenheim-Gilboa reservoir, ordered dither resolving coarse to fine
-    tn = tone(SRC + "nypa_site/own_blenheim_gilboa_reservoir_2025-06-25.jpeg", 160, crop=(120, 60, 1024, 640), gamma=0.9 if th == "light" else 1.2, eq=0.55, sharp=140)
-    A = fx_art(tn.shape[1], tn.shape[0], 2, mono_img(bayer_dither(density(tn, th, fade=0.12)), t["val"]))
-    return fx_seq(A, coarse_frames(tn, th, t["val"], (8, 4, 2), bayer_dither, fade=0.12), slot=0.3)
-def art_dam(t, th):
-    # his own site-visit photo at Massena, wiped in left to right, then crossed by a gold scan band
-    tn = tone(SRC + "nypa_site/own_massena_long_sault_dam_2025-06-27.jpg", 160, crop=(0, 520, 2400, 1800), gamma=0.95 if th == "light" else 1.2, eq=0.55, sharp=160)
-    m = fs_dither(density(tn, th, fade=0.12))
-    A = fx_art(tn.shape[1], tn.shape[0], 2, mono_img(m, t["ink"]))
-    return fx_print(A, t, "x", dur=1.4, loop_img=mono_img(m, t["gold"]))
-def art_deacon(t, th):
-    # the Demon Deacon statue as a gold silhouette (sky keyed out); the columns start sorted and fall into place
-    a = np.asarray(Image.open(SRC + "football/wfu_demon_deacon_statue_desktop_deacon.jpg").convert("RGB").crop((560, 40, 1460, 1030))).astype(float)
-    lum = a.mean(-1) / 255; sky = (a[..., 2] > a[..., 0] + 22) | (lum > 0.5)
-    fg = (~sky).astype(float) * np.clip((0.42 - lum) / 0.2, 0, 1)
-    wpx = 100; hpx = int(round(wpx * a.shape[0] / a.shape[1]))
-    cov = np.asarray(Image.fromarray((fg * 255).astype(np.uint8)).resize((wpx, hpx), Image.BOX)).astype(float) / 255
-    H = hpx; foot = np.clip((H - 1 - np.arange(H)) / (H * 0.16), 0, 1)[:, None]
-    m = (cov * foot) > (bayer_at(H, wpx) * 0.85 + 0.08)
-    A = fx_art(wpx, H, 3, mono_img(m, t["gold"]), m)
-    return fx_seq(A, sort_frames(m, t["gold"], (H, H // 2 + 1, H // 4 + 1, H // 8 + 1, 6)), slot=0.26)
 def art_truss(t, th):
     # redrawn from his RISA-3D truss model (EGR 332 HW 1): same panels, diagonals, supports and loaded joints
     P = Plot(110, 46); G, K = t["gold"], t["ink"]; yb, yt = 31, 9
@@ -618,6 +596,86 @@ def art_logo(t, th, wpx=124, scale=2, crop=(0, 0, 325, 186)):
 def fade_mask(m, R):
     """One-bit picture whose outer frame dithers away."""
     return m & (edge_ramp(np.ones_like(m), R) > bayer_at(*m.shape) * 0.985)
+# ---------------- his site photos: a limited palette with an ordered dither, so the scene stays recognisable
+def photo_cells(path, wpx, crop, t, th, sat=1.1, con=1.05, k=0.10, lift=0.0, gamma=1.0):
+    """A photo averaged onto the cell grid, colours pulled toward the page (k), lifted on dark pages."""
+    im = Image.open(path).convert("RGB").crop(crop)
+    hpx = max(1, int(round(wpx * im.height / im.width)))
+    im = ImageOps.autocontrast(im, cutoff=0.5).resize((wpx, hpx), Image.LANCZOS)
+    im = ImageEnhance.Color(im).enhance(sat); im = ImageEnhance.Contrast(im).enhance(con)
+    rgb = np.asarray(im).astype(float)
+    rgb = 255 * (rgb / 255) ** gamma
+    if th == "dark" and lift: rgb = rgb * (1 - lift) + 255 * lift * (rgb / 255) ** 0.5
+    return soften(rgb, t, k=k, con=1.0)
+def palette_of(rgb, n):
+    q = Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).quantize(colors=n, method=Image.MEDIANCUT, dither=Image.NONE)
+    return np.array(q.getpalette()[:3 * n], float).reshape(-1, 3)
+def odither(rgb, pal, spread=28.0):
+    """Ordered (Bayer) dither in colour: a small threshold offset per cell, then the nearest palette colour."""
+    H, Wd = rgb.shape[:2]
+    v = rgb + (bayer_at(H, Wd)[..., None] - 0.5) * spread
+    d = ((v[:, :, None, :] - pal[None, None]) ** 2).sum(-1)
+    return pal[d.argmin(-1)]
+def rgba(rgb, mask):
+    arr = np.zeros(mask.shape + (4,), np.uint8); arr[..., :3] = rgb.clip(0, 255).astype(np.uint8); arr[..., 3] = mask * 255
+    return Image.fromarray(arr)
+def soft_frame(H, Wd, R):
+    """Feather every outer edge with an ordered-dither fall-off R cells deep; the corners round off."""
+    yy, xx = np.mgrid[0:H, 0:Wd]
+    e = np.clip(np.minimum(np.minimum(xx, Wd - 1 - xx), np.minimum(yy, H - 1 - yy)) / R, 0, 1)
+    r = np.hypot((xx - (Wd - 1) / 2) / (Wd / 2), (yy - (H - 1) / 2) / (H / 2))
+    return e * np.clip((1.22 - r) / 0.35, 0, 1) > bayer_at(H, Wd) * 0.985
+
+def art_reservoir(t, th):
+    # his own site-visit photo of the Blenheim-Gilboa reservoir (hand at the left edge cropped out):
+    # a 24-colour palette with an ordered dither, resolving coarse to fine
+    path = SRC + "nypa_site/own_blenheim_gilboa_reservoir_2025-06-25.jpeg"
+    crop = (170, 140, 1024, 640)
+    rgb = photo_cells(path, 160, crop, t, th, sat=1.1, con=1.0, k=0.06 if th == "light" else 0.12, gamma=0.95 if th == "light" else 0.85)
+    H, Wd = rgb.shape[:2]; mask = soft_frame(H, Wd, 12)
+    pal = palette_of(rgb, 24)
+    fin = rgba(odither(rgb, pal, 22), mask)
+    frames = []
+    for f in (8, 4, 2):
+        h2, w2 = max(1, H // f), max(1, Wd // f)
+        sm = np.asarray(Image.fromarray(rgb.astype(np.uint8)).resize((w2, h2), Image.BOX)).astype(float)
+        im = Image.fromarray(odither(sm, pal, 22).astype(np.uint8)).resize((Wd, H), Image.NEAREST)
+        frames.append(rgba(np.asarray(im).astype(float), mask))
+    A = fx_art(Wd, H, 2, fin, mask); A.envelope = True
+    return fx_seq(A, frames, slot=0.3)
+
+def art_dam(t, th):
+    # his own site-visit photo at Massena, cropped to the curved spillway dam: a 10-colour ordered dither,
+    # wiped in left to right, then crossed by a gold scan band
+    path = SRC + "nypa_site/own_massena_long_sault_dam_2025-06-27.jpg"
+    crop = (760, 840, 2400, 1800)
+    rgb = photo_cells(path, 160, crop, t, th, sat=1.2, con=1.1, k=0.08 if th == "light" else 0.16)
+    H, Wd = rgb.shape[:2]; mask = soft_frame(H, Wd, 12)
+    pal = palette_of(rgb, 10)
+    q = odither(rgb, pal, 30); fin = rgba(q, mask)
+    lum = (q @ [0.299, 0.587, 0.114]) / 255
+    ink = (lum < 0.55) if th == "light" else (lum > 0.6)
+    A = fx_art(Wd, H, 2, fin, mask); A.envelope = True
+    return fx_print(A, t, "x", dur=1.4, loop_img=mono_img(mask & ink, t["gold"]))
+
+def art_deacon(t, th):
+    # the Demon Deacon statue as a gold silhouette (sky keyed out, trees and plinth dropped);
+    # every edge falls off in an ordered dither, and the columns start sorted and fall into place
+    a = np.asarray(Image.open(SRC + "football/wfu_demon_deacon_statue_desktop_deacon.jpg").convert("RGB").crop((540, 40, 1620, 1050))).astype(float)
+    lum = a.mean(-1) / 255; sky = (a[..., 2] > a[..., 0] + 22) | (lum > 0.5)
+    fg = (~sky).astype(float) * np.clip((0.42 - lum) / 0.2, 0, 1)
+    wpx = 100; hpx = int(round(wpx * a.shape[0] / a.shape[1]))
+    cov = np.asarray(Image.fromarray((fg * 255).astype(np.uint8)).resize((wpx, hpx), Image.BOX)).astype(float) / 255
+    H = hpx; yy, xx = np.mgrid[0:H, 0:wpx]
+    side = np.clip(np.minimum(xx + 0.5, wpx - 0.5 - xx) / (0.10 * wpx), 0, 1)
+    foot = np.clip((0.95 * H - yy) / (0.2 * H), 0, 1)                          # the legs fade out toward the boots
+    solid = NDI.binary_opening((cov > 0.7) & (yy < 0.9 * H), iterations=2)   # keep the statue, drop the plinth and tree line
+    lab, n = NDI.label(solid)
+    body = NDI.binary_dilation(lab == np.bincount(lab[: H // 2].ravel(), minlength=n + 1)[1:].argmax() + 1, iterations=1)
+    m = (cov * body * side * foot) > (bayer_at(H, wpx) * 0.85 + 0.08)
+    A = fx_art(wpx, H, 3, mono_img(m, t["gold"]), m)
+    return fx_seq(A, sort_frames(m, t["gold"], (H, H // 2 + 1, H // 4 + 1, H // 8 + 1, 6)), slot=0.26)
+
 def art_reynolds(t, th, wpx=104, scale=3):
     # his capstone team's Reynolds Railway badge, resolving from coarse blocks to the final pixels
     a = np.asarray(Image.open(SRC + "reynolds/reynolds_railway_logo_transparent_844.png").convert("RGBA")).astype(float)
@@ -688,8 +746,25 @@ def strip(sec, t):
     sec.xcss = getattr(sec, "xcss", "") + f'.bd{{font-size:11.5px;font-weight:800;fill:{t["bg"]}}}.pn{{fill:none;stroke:{t["rule"]};stroke-width:1.5;animation:pn 10s linear infinite}}@keyframes pn{{0%,18%{{stroke:{GOLD};stroke-width:2.2}}20%,100%{{stroke:{t["rule"]};stroke-width:1.5}}}}' + "".join(f'.pn{i}{{animation-delay:{6+i*2}s}}' for i in range(5)) + '@media (prefers-reduced-motion:reduce){.pn{animation:none}}'
     sec.y = y0 + PH + 44
 
+def wrap_even(text, n):
+    """Wrap to at most n characters a line in as few lines as possible, never leaving one word alone on the
+    last line when the text has three or more words, and with the line lengths as even as possible."""
+    words = text.split(); best = None
+    for cut in range(1 << (len(words) - 1)):
+        lines, cur = [], [words[0]]
+        for i, w in enumerate(words[1:]):
+            if cut >> i & 1: lines.append(" ".join(cur)); cur = [w]
+            else: cur.append(w)
+        lines.append(" ".join(cur))
+        if max(map(len, lines)) > n: continue
+        lone = len(words) >= 3 and len(lines) > 1 and " " not in lines[-1]
+        score = (len(lines) + (2 if lone else 0), max(map(len, lines)) - min(map(len, lines)))
+        if best is None or score < best[0]: best = (score, lines, lone)
+    return (best[1], best[2]) if best else (textwrap.wrap(text, n), True)
 def tiles(sec, t, th):
-    """Header row: one tile per role, newest first. Each tile pops in after the one before it."""
+    """Header row: one tile per role, newest first. Each tile pops in after the one before it.
+    Each tile is as wide as its role needs to fit in three lines without a word alone on the last; all tiles share the
+    height of the tallest, and the mark and text of shorter tiles sit centred in it."""
     GOLD = t["gold"]
     truss_uri = stage_imgs(t)[4]
     logo = make_pix("logo", 62, 2, th, crop=(0, 60, 325, 186), colors=4, thr=0.45, dither=False, sat=1.0, con=1.0, dark_mode="lighten")
@@ -701,26 +776,46 @@ def tiles(sec, t, th):
       ("2024", ("txt", "McCarthy", 21), "McCarthy Engineering", "Civil Engineering Intern"),
       ("2023 TO 2026", ("img", png_uri(seal.img), seal.w, seal.h), "Wake Forest Football", "Student Manager, then Defensive Student Assistant"),
     ]
-    TW, G, TH = 168, 14, 190; y0 = sec.y
-    for i, (yr, mark, orgname, role) in enumerate(items):
-        x = X0 + i * (TW + G); cx = x + TW / 2
-        o = [f'<rect class="tile" x="{x}" y="{y0}" width="{TW}" height="{TH}" rx="10"/>',
-             f'<rect x="{x+12}" y="{y0+13}" width="7" height="7" fill="{GOLD}"/>',
-             f'<text class="yr" x="{x+26}" y="{y0+20.5}">{yr}</text>']
+    RS, RLS, RLH = 14.0, -0.3, 17.5      # role text: 14 px in the 920 px SVG is 12.9 px when GitHub draws it 846 px wide
+    OS, OLH = 14.5, 18.5                 # organisation name, bold
+    YS, YLS = 12.0, 1.2                  # year label
+    rcw, ocw, ycw = RS * 0.612 + RLS, OS * 0.612, YS * 0.612 + YLS   # a little over the 0.6 em monospace advance, for slack
+    PAD, G = 10, 10
+    need = []
+    for yr, mark, orgname, role in items:
+        n = next(n for n in range(8, 60) if not wrap_even(role, n)[1] and len(wrap_even(role, n)[0]) <= 3)   # three lines at most
+        need.append(max(n * rcw, mark[2] if mark[0] == "img" else 0, 16 + len(yr) * ycw) + 2 * PAD)
+    spare = (W - 2 * X0 - G * (len(items) - 1) - sum(need)) / len(items)
+    assert spare >= 0, "header tiles do not fit"
+    widths = [w + spare for w in need]
+    lay = []
+    for (yr, mark, orgname, role), tw in zip(items, widths):
+        o_lines = wrap(orgname, int((tw - 2 * PAD) / ocw))
+        r_lines, lone = wrap_even(role, int((tw - 2 * PAD) / rcw)); assert not lone, role
+        ch = 64 + 24 + OLH * (len(o_lines) - 1) + 4 + RLH * len(r_lines)
+        lay.append((o_lines, r_lines, ch))
+    TOP, BOT = 30, 12
+    TH = TOP + max(c for _, _, c in lay) + BOT; y0 = sec.y; x = X0
+    for i, ((yr, mark, orgname, role), tw, (o_lines, r_lines, ch)) in enumerate(zip(items, widths, lay)):
+        cx = x + tw / 2; ct = y0 + TOP + (TH - TOP - BOT - ch) / 2        # content top, centred in the tile
+        o = [f'<rect class="tile" x="{x:.1f}" y="{y0}" width="{tw:.1f}" height="{TH:.1f}" rx="10"/>',
+             f'<rect x="{x+PAD+1:.1f}" y="{y0+13}" width="7" height="7" fill="{GOLD}"/>',
+             f'<text class="yr" x="{x+PAD+15:.1f}" y="{y0+20.8}">{yr}</text>']
         if mark[0] == "img":
             _, uri, mw, mh = mark
-            o.append(f'<image class="pxi" x="{cx-mw/2:.1f}" y="{y0+33+(64-mh)/2:.1f}" width="{mw}" height="{mh}" href="{uri}"/>')
+            o.append(f'<image class="pxi" x="{cx-mw/2:.1f}" y="{ct+(64-mh)/2:.1f}" width="{mw}" height="{mh}" href="{uri}"/>')
         else:
             _, word, fs = mark
-            o.append(f'<text class="wm" x="{cx}" y="{y0+65+fs*0.34:.1f}" text-anchor="middle" style="font-size:{fs}px">{E(word)}</text>')
-            o.append(f'<rect x="{cx-22}" y="{y0+89}" width="44" height="3" fill="{GOLD}"/>')
-        yy = y0 + 120
-        for ln in wrap(orgname, 18): o.append(f'<text class="to" x="{x+12}" y="{yy}">{E(ln)}</text>'); yy += 17
-        yy += 2
-        for ln in wrap(role, 22): o.append(f'<text class="tr" x="{x+12}" y="{yy}">{E(ln)}</text>'); yy += 14.5
+            o.append(f'<text class="wm" x="{cx:.1f}" y="{ct+32+fs*0.34:.1f}" text-anchor="middle" style="font-size:{fs}px">{E(word)}</text>')
+            o.append(f'<rect x="{cx-22:.1f}" y="{ct+56:.1f}" width="44" height="3" fill="{GOLD}"/>')
+        yy = ct + 64 + 24
+        for ln in o_lines: o.append(f'<text class="to" x="{x+PAD+1:.1f}" y="{yy:.1f}">{E(ln)}</text>'); yy += OLH
+        yy += 4 - OLH + RLH
+        for ln in r_lines: o.append(f'<text class="tr" x="{x+PAD+1:.1f}" y="{yy:.1f}">{E(ln)}</text>'); yy += RLH
         sec.el.append((y0 + 10 + i * 0.001, f'<g class="pop" style="animation-delay:{0.25 + i*0.11:.2f}s">' + "".join(o) + '</g>'))
-    sec.xcss = getattr(sec, "xcss", "") + (f'.tile{{fill:none;stroke:{t["rule"]};stroke-width:1.5}}.yr{{font-size:11.5px;font-weight:700;letter-spacing:1.5px;fill:{GOLD}}}'
-      f'.wm{{font-weight:800;letter-spacing:1px}}.to{{font-size:13.5px;font-weight:700}}.tr{{font-size:11px;fill:{t["val"]}}}'
+        x += tw + G
+    sec.xcss = getattr(sec, "xcss", "") + (f'.tile{{fill:none;stroke:{t["rule"]};stroke-width:1.5}}.yr{{font-size:{YS}px;font-weight:700;letter-spacing:{YLS}px;fill:{GOLD}}}'
+      f'.wm{{font-weight:800;letter-spacing:1px}}.to{{font-size:{OS}px;font-weight:700}}.tr{{font-size:{RS}px;letter-spacing:{RLS}px;fill:{t["val"]}}}'
       '.pop{transform-box:fill-box;transform-origin:50% 60%;animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}'
       '@keyframes pop{0%{opacity:0;transform:translateY(14px) scale(.82)}60%{opacity:1}100%{opacity:1;transform:none}}'
       '@media (prefers-reduced-motion:reduce){.pop{animation:none}}')
