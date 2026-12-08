@@ -1,45 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="829" viewBox="0 0 920 829" role="img" aria-label="Academic projects: Reynolds Railway streetcar study, McPherson Road stormwater and corridor redesign, structural engineering coursework.">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1154" viewBox="0 0 920 1154" role="img" aria-label="Academic Projects: Reynolds Railway Winston-Salem Streetcar Study, McPherson Road Stormwater and Corridor Redesign, Engineering Coursework and Presentations.">
 <style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;white-space:pre;font-size:16px;fill:#24292f}
-.name{font-size:46px;font-weight:800;letter-spacing:3px}.org{font-size:20px;font-weight:700}
+.name{font-size:40px;font-weight:800;letter-spacing:2px}.org{font-size:20px;font-weight:700}
 .lab{font-size:13px;font-weight:700;letter-spacing:2.5px;fill:#9e7e38}.rl{stroke:#d0d7de;stroke-width:1}
 .k{fill:#8a6d1f;font-weight:600}.v{fill:#0a3069}.g{fill:#9e7e38}.mu{fill:#57606a;font-size:14.5px}.b{font-weight:700}
 .sm{font-size:12.5px;fill:#57606a}.ph{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1.5;stroke-dasharray:7 6}.phl{fill:#f6f8fa;stroke:#afb8c1}
 .px,.pxi{image-rendering:pixelated}.px{animation:grow 1.6s both}@keyframes grow{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 .l{animation:in .45s ease-out both}@keyframes in{from{opacity:0}to{opacity:1}}
-.scan{fill:#9e7e38;opacity:0;animation:scan 3.95s linear 16.66s 1 both}
-@keyframes scan{0%{transform:translateY(0);opacity:.85}99%{opacity:.85}100%{transform:translateY(829px);opacity:0}}
+.scan{fill:#9e7e38;opacity:0;animation:scan 5.50s linear 24.32s 1 both}
+@keyframes scan{0%{transform:translateY(0);opacity:.85}99%{opacity:.85}100%{transform:translateY(1154px);opacity:0}}
 .cur{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.l,.scan,.cur,.px{animation:none}.scan{opacity:0}}
 .art{font-weight:700}</style>
-<g class="l" style="animation-delay:16.81s"><text class="lab" x="12" y="32.0">ACADEMIC PROJECTS</text><line class="rl" x1="202.8" x2="908" y1="27.5" y2="27.5"/></g>
-<text class="l " style="animation-delay:16.98s" x="12.0" y="68.0"><tspan class="g b">## </tspan><tspan class="b">Reynolds Railway: Winston-Salem Streetcar Study</tspan></text>
-<text class="l mu" style="animation-delay:17.11s" x="12.0" y="96.0">Senior capstone, team of four, Fall 2026</text>
-<text class="l " style="animation-delay:17.25s" x="12.0" y="124.0"><tspan class="g b">&gt; </tspan>Studying the feasibility of a five-station electric</text>
-<text class="l " style="animation-delay:17.36s" x="31.3" y="148.0">streetcar network, with the City of Winston-Salem's</text>
-<text class="l " style="animation-delay:17.48s" x="31.3" y="172.0">DOT as our primary stakeholder.</text>
-<g class="l" style="animation-delay:17.57s"><rect class="ph" x="578" y="67.0" width="330" height="250.0" rx="10"/><rect class="phl" x="633.8" y="177.0" width="218.4" height="30" rx="6"/><text class="sm" x="743.0" y="196.5" text-anchor="middle">visual: streetcar corridor</text></g>
-<text class="l " style="animation-delay:17.61s" x="12.0" y="201.0"><tspan class="g b">&gt; </tspan>Built the traffic workbook and analyzed six</text>
-<text class="l " style="animation-delay:17.73s" x="31.3" y="225.0">University Parkway segments (4,212 m) with NCDOT</text>
-<text class="l " style="animation-delay:17.84s" x="31.3" y="249.0">counts.</text>
-<text class="l " style="animation-delay:17.98s" x="12.0" y="278.0"><tspan class="g b">&gt; </tspan>Found the busiest block at V/C 0.69 today and 0.71</text>
-<text class="l " style="animation-delay:18.10s" x="31.3" y="302.0">with the 2045 streetcar, so it can share the road.</text>
-<text class="l " style="animation-delay:18.23s" x="12.0" y="331.0"><tspan class="g b">&gt; </tspan>Built a live corridor map.</text>
-<text class="l " style="animation-delay:18.47s" x="370.0" y="380.0"><tspan class="g b">## </tspan><tspan class="b">McPherson Road Stormwater and Corridor Redesign</tspan></text>
-<text class="l mu" style="animation-delay:18.60s" x="370.0" y="408.0">EGR 319, team project, April 2026</text>
-<text class="l " style="animation-delay:18.73s" x="370.0" y="436.0"><tspan class="g b">&gt; </tspan>Sampled three stormwater points: phosphorus at about</text>
-<g class="l" style="animation-delay:18.80s"><rect class="ph" x="12" y="363.0" width="330" height="176.0" rx="10"/><rect class="phl" x="75.2" y="436.0" width="203.6" height="30" rx="6"/><text class="sm" x="177.0" y="455.5" text-anchor="middle">visual: bioswale section</text></g>
-<text class="l " style="animation-delay:18.85s" x="389.3" y="460.0">100 to 430 times and nitrate at about 8 to 23 times</text>
-<text class="l " style="animation-delay:18.96s" x="389.3" y="484.0">the limits used.</text>
-<text class="l " style="animation-delay:19.10s" x="370.0" y="513.0"><tspan class="g b">&gt; </tspan>Chose a one-way conversion to free a lane for a</text>
-<text class="l " style="animation-delay:19.21s" x="389.3" y="537.0">sidewalk and a 4 to 5 ft bioswale.</text>
-<text class="l " style="animation-delay:19.45s" x="12.0" y="586.0"><tspan class="g b">## </tspan><tspan class="b">Structural Engineering Coursework</tspan></text>
-<text class="l mu" style="animation-delay:19.58s" x="12.0" y="614.0">EGR 332, 2025 to 2026</text>
-<text class="l " style="animation-delay:19.71s" x="12.0" y="642.0"><tspan class="g b">&gt; </tspan>Built a four-sheet Excel calculator that sizes sawn</text>
-<text class="l " style="animation-delay:19.83s" x="31.3" y="666.0">lumber beams to NDS 2018 and ASCE 7-22.</text>
-<g class="l" style="animation-delay:19.85s"><rect class="ph" x="578" y="569.0" width="330" height="205.0" rx="10"/><rect class="phl" x="663.4" y="656.5" width="159.2" height="30" rx="6"/><text class="sm" x="743.0" y="676.0" text-anchor="middle">visual: beam check</text></g>
-<text class="l " style="animation-delay:19.97s" x="12.0" y="695.0"><tspan class="g b">&gt; </tspan>Checked a 12 x 24 in reinforced concrete beam: 256.2</text>
-<text class="l " style="animation-delay:20.08s" x="31.3" y="719.0">kip-ft capacity over 220.0 kip-ft demand.</text>
-<text class="l " style="animation-delay:20.22s" x="12.0" y="748.0"><tspan class="g b">&gt; </tspan>Modeled trusses and indeterminate frames in RISA-3D</text>
-<text class="l " style="animation-delay:20.33s" x="31.3" y="772.0">with ASCE 7 loads.</text>
+<g class="l" style="animation-delay:24.47s"><text class="lab" x="12" y="32.0">ACADEMIC PROJECTS</text><line class="rl" x1="202.8" x2="908" y1="27.5" y2="27.5"/></g>
+<text class="l " style="animation-delay:24.64s" x="12.0" y="68.0"><tspan class="g b">## </tspan><tspan class="b">Reynolds Railway: Winston-Salem Streetcar Study</tspan></text>
+<text class="l mu" style="animation-delay:24.77s" x="12.0" y="94.0">Senior capstone, team of four | Fall 2026</text>
+<text class="l " style="animation-delay:24.91s" x="12.0" y="124.0">For my senior capstone, my team of four is studying the</text>
+<g class="l" style="animation-delay:25.01s"><rect class="ph" x="578" y="50.0" width="330" height="190" rx="10"/><rect class="phl" x="641.2" y="130.0" width="203.6" height="30" rx="6"/><text class="sm" x="743.0" y="149.5" text-anchor="middle">visual: Reynolds Railway</text></g>
+<text class="l " style="animation-delay:25.02s" x="12.0" y="148.0">feasibility of a five-station electric streetcar network</text>
+<text class="l " style="animation-delay:25.14s" x="12.0" y="172.0">linking Wake Forest's campuses, the Innovation Quarter,</text>
+<text class="l " style="animation-delay:25.25s" x="12.0" y="196.0">and healthcare hubs, with the City of Winston-Salem's</text>
+<text class="l " style="animation-delay:25.37s" x="12.0" y="220.0">Department of Transportation as our primary stakeholder.</text>
+<text class="l " style="animation-delay:25.48s" x="12.0" y="244.0">The project answers a transit system that only 1.3% of</text>
+<text class="l " style="animation-delay:25.60s" x="12.0" y="268.0">residents currently use.</text>
+<text class="l " style="animation-delay:25.76s" x="12.0" y="302.0"><tspan class="g b">&gt; </tspan>Built the traffic workbook and analyzed six University Parkway segments (4,212</text>
+<text class="l " style="animation-delay:25.87s" x="31.3" y="326.0">m) with NCDOT counts.</text>
+<text class="l " style="animation-delay:26.01s" x="12.0" y="355.0"><tspan class="g b">&gt; </tspan>Found the busiest block at V/C 0.69 today, 1.38 with a lane removed, and 0.71</text>
+<text class="l " style="animation-delay:26.12s" x="31.3" y="379.0">with the 2045 streetcar, so it can share the road.</text>
+<text class="l " style="animation-delay:26.26s" x="12.0" y="408.0"><tspan class="g b">&gt; </tspan>Proposed a five-way intersection redesign; led outreach and the schedule.</text>
+<text class="l " style="animation-delay:26.40s" x="364.0" y="437.0"><tspan class="g b">## </tspan><tspan class="b">McPherson Road Stormwater and Corridor Redesign</tspan></text>
+<text class="l mu" style="animation-delay:26.52s" x="364.0" y="463.0">EGR 319 Environmental Engineering, team project | April</text>
+<text class="l mu" style="animation-delay:26.64s" x="364.0" y="487.0">2026</text>
+<g class="l" style="animation-delay:26.77s"><rect class="ph" x="12" y="419.0" width="330" height="190" rx="10"/><rect class="phl" x="49.3" y="499.0" width="255.4" height="30" rx="6"/><text class="sm" x="177.0" y="518.5" text-anchor="middle">visual: McPherson Road bioswale</text></g>
+<text class="l " style="animation-delay:26.78s" x="364.0" y="517.0"><tspan class="g b">&gt; </tspan>Sampled three stormwater points: phosphorus at about</text>
+<text class="l " style="animation-delay:26.90s" x="383.3" y="541.0">100 to 430 times and nitrate at about 8 to 23 times</text>
+<text class="l " style="animation-delay:27.01s" x="383.3" y="565.0">the limits used</text>
+<text class="l " style="animation-delay:27.15s" x="364.0" y="594.0"><tspan class="g b">&gt; </tspan>Chose a one-way conversion from those results to cut</text>
+<text class="l " style="animation-delay:27.26s" x="383.3" y="618.0">emissions and free a lane for a sidewalk and a 4 to</text>
+<text class="l " style="animation-delay:27.38s" x="31.3" y="642.0">5-ft bioswale that filters runoff</text>
+<text class="l " style="animation-delay:27.51s" x="12.0" y="671.0"><tspan class="g b">&gt; </tspan>Co-prepared the plan overview and presented the problem statement, site</text>
+<text class="l " style="animation-delay:27.63s" x="31.3" y="695.0">walkthrough, and soil quality to our class</text>
+<text class="l " style="animation-delay:27.77s" x="12.0" y="724.0"><tspan class="g b">## </tspan><tspan class="b">Engineering Coursework and Presentations</tspan></text>
+<text class="l mu" style="animation-delay:27.89s" x="12.0" y="750.0">EGR 332 Structural Engineering | 2025 to 2026</text>
+<text class="l " style="animation-delay:28.03s" x="12.0" y="780.0"><tspan class="g b">&gt; </tspan>Built a four-sheet Excel calculator that sizes sawn</text>
+<g class="l" style="animation-delay:28.13s"><rect class="ph" x="578" y="706.0" width="330" height="190" rx="10"/><rect class="phl" x="633.8" y="786.0" width="218.4" height="30" rx="6"/><text class="sm" x="743.0" y="805.5" text-anchor="middle">visual: EGR 332 structures</text></g>
+<text class="l " style="animation-delay:28.15s" x="31.3" y="804.0">lumber beams to NDS 2018 and ASCE 7-22 from 71 design</text>
+<text class="l " style="animation-delay:28.26s" x="31.3" y="828.0">values.</text>
+<text class="l " style="animation-delay:28.40s" x="12.0" y="857.0"><tspan class="g b">&gt; </tspan>Checked a 12 x 24 in reinforced concrete beam with</text>
+<text class="l " style="animation-delay:28.51s" x="31.3" y="881.0">three #9 bars: 256.2 kip-ft capacity over 220.0 kip-ft</text>
+<text class="l " style="animation-delay:28.63s" x="31.3" y="905.0">demand.</text>
+<text class="l " style="animation-delay:28.77s" x="12.0" y="934.0"><tspan class="g b">&gt; </tspan>Calculated ASCE 7 wind loads on Tribble Hall, a Wake Forest campus building.</text>
+<text class="l " style="animation-delay:28.90s" x="12.0" y="963.0"><tspan class="g b">&gt; </tspan>Modeled trusses and indeterminate frames in RISA-3D across multiple course</text>
+<text class="l " style="animation-delay:29.02s" x="31.3" y="987.0">projects, calculating the ASCE 7 dead, live, and wind loads applied to each.</text>
+<text class="l " style="animation-delay:29.16s" x="12.0" y="1016.0"><tspan class="g b">&gt; </tspan>Final project: researching digital twins built from UAV and LiDAR scans, with</text>
+<text class="l " style="animation-delay:29.27s" x="31.3" y="1040.0">NYPA's iSOC as the case study.</text>
+<text class="l " style="animation-delay:29.41s" x="12.0" y="1069.0"><tspan class="g b">&gt; </tspan>Presentations: How NYPA Shaped My Goals (Summer 2025); switchgear procurement</text>
+<text class="l " style="animation-delay:29.52s" x="31.3" y="1093.0">intern capstone (ARCO/Murray, Summer 2026); Reynolds Railway design reviews and</text>
+<text class="l " style="animation-delay:29.64s" x="31.3" y="1117.0">stakeholder presentation (Fall 2026).</text>
 <rect class="scan" x="0" y="0" width="920" height="2" rx="1"/>
 </svg>
