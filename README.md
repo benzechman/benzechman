@@ -3,7 +3,7 @@
 
 <a href="https://github.com/benzechman/uav-photogrammetry-structural-measurement"><picture><source media="(prefers-color-scheme: dark)" srcset="page/02_research_dark.svg"><img alt="Research Experience: Clayton Lab, Wake Forest University Department of Engineering, Undergraduate Researcher, Winston-Salem, NC, August 2025 to present. A UAV-based structural measurement pipeline in five MATLAB scripts, S1 Clean, S2 Segment, S3 Patches, S4 Members, S5 Verify, shown with point cloud scans of a water tower and a highway overpass. Full method, code and results: github.com/benzechman/uav-photogrammetry-structural-measurement" src="page/02_research_light.svg" width="100%"></picture></a>
 
-<a href="https://github.com/benzechman/arco-murray-pm-internship"><picture><source media="(prefers-color-scheme: dark)" srcset="page/03_arco_dark.svg"><img alt="Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Three projects in one summer, from buyout to closeout: Alliance Plainfield trade buyout, TLP Gateway 65 closeout, a bollard cost calculator and dewatering comparison sheets. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a pixel drawing of a logistics warehouse with trailers at its dock doors and a checked punch list, and a drawing of three steel pipe bollards. Repo: github.com/benzechman/arco-murray-pm-internship" src="page/03_arco_light.svg" width="100%"></picture></a>
+<a href="https://github.com/benzechman/arco-murray-pm-internship"><picture><source media="(prefers-color-scheme: dark)" srcset="page/03_arco_dark.svg"><img alt="Professional Experience: ARCO/Murray National Construction (Design-Build), Project Management Intern, Industrial Team, Chicago, IL, May 2026 to August 2026. Two projects in one summer, from buyout to closeout: Alliance Plainfield trade buyout and TLP Gateway 65 closeout, plus a bollard cost calculator. Shown with the ARCO Murray logo, a rendering of the cross-dock warehouse, a pixel drawing of a logistics warehouse with trailers at its dock doors and a checked punch list, and a drawing of three steel pipe bollards. Repo: github.com/benzechman/arco-murray-pm-internship" src="page/03_arco_light.svg" width="100%"></picture></a>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/benjamin-zechman"><picture><source media="(prefers-color-scheme: dark)" srcset="page/cta_linkedin_dark.svg"><img alt="LinkedIn" src="page/cta_linkedin_light.svg" height="38"></picture></a>
@@ -71,7 +71,7 @@ Code, method and results: [github.com/benzechman/uav-photogrammetry-structural-m
 
 **Project Management Intern, Industrial Team** | Chicago, IL | May 2026 to August 2026
 
-I worked on three projects in one summer, from buyout to closeout: I bought out trades on a new cross-dock warehouse, closed out two finished logistics centers, and compared dewatering vendors for a third site. I also reconciled an executed change order for senior project managers and presented the intern capstone on switchgear procurement.
+I worked on two projects in one summer, from buyout to closeout: I bought out trades on a new cross-dock warehouse and closed out two finished logistics centers. I also reconciled an executed change order for senior project managers and presented the intern capstone on switchgear procurement.
 
 **Alliance Plainfield: Trade Buyout**
 
@@ -102,13 +102,6 @@ The project manager I interned under gave me a side assignment to complete throu
 
 - Gathered quotes from pipe distributors and turnkey subcontractors across the six markets.
 - Integrated those quotes with material, fabrication, regional freight, and labor so one set of input prices for all three methods, then handed off the calculator, contact log, quotes, and version history.
-
-**Dewatering and Cost Comparison Sheets**
-
-*Vendor comparison model, Port Hendry*
-
-Two dewatering vendors bid the same work in a lump-sum style and in unit rates, so I built a 14-version model that normalizes both onto one adjustable scenario and picks the cheaper vendor for each.
-
 
 ### New York Power Authority (NYPA) | [repo: nypa-civil-structural-internship](https://github.com/benzechman/nypa-civil-structural-internship)
 
